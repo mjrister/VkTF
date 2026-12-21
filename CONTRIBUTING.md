@@ -16,7 +16,7 @@ This project uses [pre-commit](https://pre-commit.com) to integrate essential [g
 
 ## Code Style
 
-This project follows the [Google C++ Style Guide](https://google.github.io/styleguide/cppguide.html) with the following exceptions:
+This project follows the [C++ Core Guidelines](https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines). For style, it uses the [Google C++ Style Guide](https://google.github.io/styleguide/cppguide.html) with the exceptions below. Where the two conflict, the C++ Core Guidelines take precedence.
 
 1. 120-character limit per line.
 2. Exceptions are allowed.
@@ -24,9 +24,11 @@ This project follows the [Google C++ Style Guide](https://google.github.io/style
 4. Forward declarations are allowed.
 5. APIs are documented with [Doxygen](https://www.doxygen.nl/).
 
-Code style is enforced with `clang-format` which is run prior to check-in using a pre-commit hook.
+Formatting is enforced by a clang-format pre-commit hook. clang-tidy is a project standard but is not yet enforced automatically.
 
-## Commit Message Template
+## Commit Messages
+
+### Template
 
 To promote descriptive commits, this project uses a commit message template which should be configured by running:
 
@@ -34,7 +36,7 @@ To promote descriptive commits, this project uses a commit message template whic
 git config commit.template .gitmessage
 ```
 
-### Commits Message Format
+### Format
 
 A well-crafted commit message should consist of a **header**, **body**, and optional **footer**.
 
@@ -45,7 +47,7 @@ The header should be a one-line summary of the form:
 ```text
 <type>: <summary>
  │       │
- │       └─⫸ summary: present tense without punctuation
+ │       └─⫸ summary: imperative mood, no trailing period
  │
  └─⫸ type: build|docs|feat|fix|perf|refactor|style|test
 ```
@@ -76,36 +78,21 @@ The footer is optional and can include references to related GitHub issues affec
 ```text
 build: compile vcpkg libraries with ASan
 
-
-When compiling address sanitizer on Windows, external libraries managed
-
-by vcpkg will fail to compile with the following error: "error LNK2038:
-
+When compiling AddressSanitizer on Windows, external libraries managed
+by vcpkg will fail to link with the following error: "error LNK2038:
 mismatch detected for 'annotate_string': value '0' doesn't match value
-
 '1'". This is caused by enhanced ASan instrumentation for the standard
-
 library which creates conflicting symbols when also used by an external
-
 library due to ODR.
 
-
 Although this functionality can be disabled with macro definitions
-
 (_DISABLE_VECTOR_ANNOTATION and _DISABLE_STRING_ANNOTATION), a better
-
 solution is to build external libraries managed by vcpkg with ASan
-
 enabled. To achieve this, custom vcpkg triplets are created for Windows
-
 x64 and x86 which set the VCPKG_CXX_FLAGS_DEBUG and VCPKG_C_FLAGS_DEBUG
-
 to use /fsanitize=address. These custom triplets can then be enabled by
-
 first configuring vcpkg to know about them in vcpkg-configuration.json
-
 and then setting CMake cache variables to use them in CMakePresets.json.
-
 
 Closes #13
 ```
