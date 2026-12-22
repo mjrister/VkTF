@@ -8,6 +8,7 @@ module;
 #include <stdexcept>
 #include <string>
 #include <string_view>
+#include <type_traits>
 #include <utility>
 #include <vector>
 
@@ -82,7 +83,7 @@ namespace {
 
 class GlslangProcess {
 public:
-  [[nodiscard]] static const GlslangProcess& Instance() {
+  [[nodiscard]] static const GlslangProcess& Get() {
     static const GlslangProcess kInstance;
     return kInstance;
   }
@@ -130,7 +131,7 @@ UniqueGlslangShader CreateGlslangShader(const std::string& glsl_shader,
   const glslang_input_t glslang_input{.language = GLSLANG_SOURCE_GLSL,
                                       .stage = glslang_stage,
                                       .client = GLSLANG_CLIENT_VULKAN,
-                                      .client_version = GLSLANG_TARGET_VULKAN_1_4,
+                                      .client_version = GLSLANG_TARGET_VULKAN_1_3,
                                       .target_language = GLSLANG_TARGET_SPV,
                                       .target_language_version = GLSLANG_TARGET_SPV_1_6,
                                       .code = glsl_shader.c_str(),
@@ -204,7 +205,9 @@ std::vector<SpirvWord> GenerateSpirvBinary(glslang_program_t& glslang_program,
 #ifndef NDEBUG
       .generate_debug_info = true,
       .disable_optimizer = true,
-      .validate = true
+      .validate = true,
+      .emit_nonsemantic_shader_debug_info = true,
+      .emit_nonsemantic_shader_debug_source = true
 #else
       .optimize_size = true
 #endif
@@ -219,13 +222,14 @@ std::vector<SpirvWord> GenerateSpirvBinary(glslang_program_t& glslang_program,
 #ifndef NDEBUG
   Print(log, Severity::kInfo, glslang_program_SPIRV_get_messages, &glslang_program);
 #endif
+
   return spirv_binary;
 }
 
 }  // namespace
 
 std::vector<SpirvWord> Compile(const std::string& glsl_shader, const glslang_stage_t glslang_stage, Log& log) {
-  [[maybe_unused]] const auto& glslang_process = GlslangProcess::Instance();
+  [[maybe_unused]] const auto& glslang_process = GlslangProcess::Get();
   const auto glslang_shader = CreateGlslangShader(glsl_shader, glslang_stage, log);
   const auto glslang_program = CreateGlslangProgram(*glslang_shader, glslang_stage, log);
   return GenerateSpirvBinary(*glslang_program, glslang_stage, log);
