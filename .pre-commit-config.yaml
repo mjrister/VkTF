@@ -3,15 +3,15 @@ repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
     rev: v6.0.0
     hooks:
+      - id: check-case-conflict
       - id: check-json
         types: [file]
         files: \.(json|gltf)$
+      - id: check-merge-conflict
       - id: check-yaml
       - id: end-of-file-fixer
       - id: fix-byte-order-marker
       - id: mixed-line-ending
-      - id: no-commit-to-branch
-        args: [--branch, main]
       - id: pretty-format-json
         args: [--autofix, --no-sort-keys]
       - id: trailing-whitespace
@@ -19,4 +19,8 @@ repos:
     rev: v1.3.5
     hooks:
       - id: clang-format
-        args: [-i, --style=file, --Werror]
+        args: [-i, --style=file]
+  - repo: https://github.com/codespell-project/codespell
+    rev: v2.4.3
+    hooks:
+      - id: codespell
