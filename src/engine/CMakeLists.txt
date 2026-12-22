@@ -31,16 +31,17 @@ target_sources(engine PUBLIC FILE_SET CXX_MODULES
                                    window.cppm)
 
 find_package(Ktx CONFIG REQUIRED)
-find_package(SPIRV-Tools-opt CONFIG REQUIRED)
 find_package(VulkanHeaders CONFIG REQUIRED)
 find_package(VulkanMemoryAllocator CONFIG REQUIRED)
 find_package(glfw3 CONFIG REQUIRED)
 find_package(glslang CONFIG REQUIRED)
 find_package(glm CONFIG REQUIRED)
+find_path(CGLTF_INCLUDE_DIRS cgltf.h REQUIRED)
+
+target_include_directories(engine SYSTEM PUBLIC ${CGLTF_INCLUDE_DIRS})
 
 target_link_libraries(engine PUBLIC GPUOpen::VulkanMemoryAllocator
                                     KTX::ktx
-                                    SPIRV-Tools-opt
                                     Vulkan::Headers
                                     glfw
                                     glm::glm
