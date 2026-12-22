@@ -195,36 +195,192 @@
   ],
   "testPresets": [
     {
+      "name": "default",
+      "hidden": true,
+      "output": {
+        "outputOnFailure": true
+      },
+      "execution": {
+        "noTestsAction": "error"
+      }
+    },
+    {
       "name": "windows-debug",
+      "inherits": "default",
       "configurePreset": "windows-debug"
     },
     {
       "name": "windows-debug-asan",
+      "inherits": "default",
       "configurePreset": "windows-debug-asan"
     },
     {
       "name": "windows-release",
+      "inherits": "default",
       "configurePreset": "windows-release"
     },
     {
       "name": "windows-relwithdebinfo",
+      "inherits": "default",
       "configurePreset": "windows-relwithdebinfo"
     },
     {
       "name": "linux-debug",
+      "inherits": "default",
       "configurePreset": "linux-debug"
     },
     {
       "name": "linux-debug-asan",
+      "inherits": "default",
       "configurePreset": "linux-debug-asan"
     },
     {
       "name": "linux-release",
+      "inherits": "default",
       "configurePreset": "linux-release"
     },
     {
       "name": "linux-relwithdebinfo",
+      "inherits": "default",
       "configurePreset": "linux-relwithdebinfo"
+    }
+  ],
+  "workflowPresets": [
+    {
+      "name": "windows-debug",
+      "steps": [
+        {
+          "type": "configure",
+          "name": "windows-debug"
+        },
+        {
+          "type": "build",
+          "name": "windows-debug"
+        },
+        {
+          "type": "test",
+          "name": "windows-debug"
+        }
+      ]
+    },
+    {
+      "name": "windows-debug-asan",
+      "steps": [
+        {
+          "type": "configure",
+          "name": "windows-debug-asan"
+        },
+        {
+          "type": "build",
+          "name": "windows-debug-asan"
+        },
+        {
+          "type": "test",
+          "name": "windows-debug-asan"
+        }
+      ]
+    },
+    {
+      "name": "windows-release",
+      "steps": [
+        {
+          "type": "configure",
+          "name": "windows-release"
+        },
+        {
+          "type": "build",
+          "name": "windows-release"
+        },
+        {
+          "type": "test",
+          "name": "windows-release"
+        }
+      ]
+    },
+    {
+      "name": "windows-relwithdebinfo",
+      "steps": [
+        {
+          "type": "configure",
+          "name": "windows-relwithdebinfo"
+        },
+        {
+          "type": "build",
+          "name": "windows-relwithdebinfo"
+        },
+        {
+          "type": "test",
+          "name": "windows-relwithdebinfo"
+        }
+      ]
+    },
+    {
+      "name": "linux-debug",
+      "steps": [
+        {
+          "type": "configure",
+          "name": "linux-debug"
+        },
+        {
+          "type": "build",
+          "name": "linux-debug"
+        },
+        {
+          "type": "test",
+          "name": "linux-debug"
+        }
+      ]
+    },
+    {
+      "name": "linux-debug-asan",
+      "steps": [
+        {
+          "type": "configure",
+          "name": "linux-debug-asan"
+        },
+        {
+          "type": "build",
+          "name": "linux-debug-asan"
+        },
+        {
+          "type": "test",
+          "name": "linux-debug-asan"
+        }
+      ]
+    },
+    {
+      "name": "linux-release",
+      "steps": [
+        {
+          "type": "configure",
+          "name": "linux-release"
+        },
+        {
+          "type": "build",
+          "name": "linux-release"
+        },
+        {
+          "type": "test",
+          "name": "linux-release"
+        }
+      ]
+    },
+    {
+      "name": "linux-relwithdebinfo",
+      "steps": [
+        {
+          "type": "configure",
+          "name": "linux-relwithdebinfo"
+        },
+        {
+          "type": "build",
+          "name": "linux-relwithdebinfo"
+        },
+        {
+          "type": "test",
+          "name": "linux-relwithdebinfo"
+        }
+      ]
     }
   ]
 }
