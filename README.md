@@ -47,6 +47,10 @@ This project requires a graphics driver with Vulkan 1.3 support. It's also built
 
 This project uses [`vcpkg`](https://vcpkg.io) to manage external dependencies. To get started, run `git submodule update --init` to clone `vcpkg` as a git submodule. Upon completion, CMake will integrate with `vcpkg` to download, compile, and link external libraries specified in the [vcpkg.json](vcpkg.json) manifest when building the project.
 
+### Git LFS
+
+Sample assets are stored with [Git LFS](https://git-lfs.com). Install it and run `git lfs install` before cloning, or `git lfs pull` afterwards.
+
 ### Address Sanitizer
 
 This project enables [Address Sanitizer](https://clang.llvm.org/docs/AddressSanitizer.html) (ASan) for debug builds. On Linux, this should already be available when using a version of GCC or Clang with C++23 support. On Windows, ASan needs to be installed separately which is documented [here](https://learn.microsoft.com/en-us/cpp/sanitizers/asan?view=msvc-170#install-addresssanitizer).
