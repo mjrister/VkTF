@@ -72,8 +72,7 @@ std::vector<SpirvWord> ReadSpirvFile(const std::filesystem::path& spirv_filepath
 
   const std::size_t spirv_size_bytes = spirv_ifstream.tellg();
   if (spirv_size_bytes == 0 || spirv_size_bytes % kSpirvWordSize != 0) {
-    throw std::runtime_error{
-        std::format("Invalid SPIR-V file {} with size {}", spirv_filepath.string(), spirv_size_bytes)};
+    throw std::runtime_error{std::format("Invalid SPIR-V file with size {}", spirv_size_bytes)};
   }
 
   std::vector<SpirvWord> spirv_binary(spirv_size_bytes / kSpirvWordSize);
@@ -81,6 +80,10 @@ std::vector<SpirvWord> ReadSpirvFile(const std::filesystem::path& spirv_filepath
   std::ospanstream spirv_osstream{spirv_char_span};
   spirv_ifstream.seekg(0, std::ios::beg);
   spirv_osstream << spirv_ifstream.rdbuf();
+
+  if (static constexpr SpirvWord kSpirvMagicNumber = 0x07230203; spirv_binary[0] != kSpirvMagicNumber) {
+    throw std::runtime_error{"Invalid SPIR-V file with missing magic number"};
+  }
 
   return spirv_binary;
 }
@@ -91,7 +94,7 @@ std::string ReadGlslFile(const std::filesystem::path& glsl_filepath) {
   glsl_ifstream.open(glsl_filepath, std::ios::ate);
 
   const std::size_t glsl_size = glsl_ifstream.tellg();
-  if (glsl_size == 0) throw std::runtime_error{std::format("Empty GLSL file {}", glsl_filepath.string())};
+  if (glsl_size == 0) throw std::runtime_error{"Empty GLSL file"};
 
   std::string glsl_shader(glsl_size, '\0');
   std::ospanstream glsl_osstream{glsl_shader};
@@ -146,8 +149,8 @@ std::vector<SpirvWord> GetSpirvBinary(const std::filesystem::path& shader_filepa
     const auto glslang_stage = GetGlslangStage(shader_stage);
     return glslang::Compile(glsl_shader, glslang_stage, log);
 
-  } catch (const std::ios::failure&) {
-    std::throw_with_nested(std::runtime_error{std::format("Failed to read {}", shader_filepath.string())});
+  } catch (const std::runtime_error&) {
+    std::throw_with_nested(std::runtime_error{std::format("Failed to load shader {}", shader_filepath.string())});
   }
 }
 
