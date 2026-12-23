@@ -74,25 +74,26 @@ protected:
   vktf::Camera camera_{kPosition, kDirection, kViewFrustum};
 };
 
-TEST_F(CameraTest, HasCorrectInitialWorldPositionAndOrientation) {
-  const auto orientation = glm::angleAxis(-kHalfPi, kUp);
-  ExpectNearEqual(kPosition, camera_.position());
+TEST_F(CameraTest, IsCreatedWithGivenPosition) { ExpectNearEqual(kPosition, camera_.position()); }
+
+TEST_F(CameraTest, IsCreatedWithOrientationFromGivenDirection) {
+  const auto orientation = glm::quatLookAt(kDirection, kUp);
   ExpectNearEqual(orientation, camera_.orientation());
 }
 
-TEST_F(CameraTest, HasCorrectInitialViewTransform) {
+TEST_F(CameraTest, IsCreatedWithViewTransformFromGivenPositionAndDirection) {
   const auto view_transform = glm::lookAt(kPosition, kPosition + kDirection, kUp);
   ExpectNearEqual(view_transform, camera_.view_transform());
 }
 
-TEST_F(CameraTest, HasCorrectInitialProjectionTransform) {
-  const auto& [field_of_view_y, aspect_ratio, z_near, z_far] = kViewFrustum;
+TEST_F(CameraTest, IsCreatedWithProjectionTransformFromGivenViewFrustum) {
+  const auto [field_of_view_y, aspect_ratio, z_near, z_far] = kViewFrustum;
   auto projection_transform = glm::perspective(field_of_view_y, aspect_ratio, z_near, z_far);
   projection_transform[1][1] *= -1.0f;  // account for inverted y-axis convention in OpenGL
   ExpectNearEqual(projection_transform, camera_.projection_transform());
 }
 
-TEST(CameraDeathTest, AssertsWhenCameraDirectionIsZeroVector) {
+TEST(CameraDeathTest, AssertsWhenDirectionIsZeroVector) {
   EXPECT_DEBUG_DEATH((std::ignore = vktf::Camera{kPosition, kZeroVector, kViewFrustum}), "");
 }
 
@@ -102,29 +103,36 @@ TEST(CameraDeathTest, AssertsWhenCameraDirectionIsZeroVector) {
 
 class CameraTranslateTest : public CameraTest, public testing::WithParamInterface<glm::vec3> {};
 
-CameraTest::Result Translate(vktf::Camera& camera, const glm::vec3& translation) {
-  const auto& orientation = camera.orientation();
+CameraTest::Result Translate(vktf::Camera& camera, const glm::vec3 translation) {
+  const auto orientation = camera.orientation();
   const auto position = camera.position() + orientation * translation;
   camera.Translate(translation);
   return CameraTest::Result{.position = position, .orientation = orientation};
 }
 
-TEST_P(CameraTranslateTest, HasCorrectWorldPositionAndOrientationWhenTranslated) {
-  const auto& translation = GetParam();
-  const auto& [position, orientation] = Translate(camera_, translation);
+TEST_P(CameraTranslateTest, UpdatesPosition) {
+  const auto translation = GetParam();
+  const auto [position, _] = Translate(camera_, translation);
   ExpectNearEqual(position, camera_.position());
-  ExpectNearEqual(orientation, camera_.orientation());
 }
 
-TEST_P(CameraTranslateTest, HasCorrectViewTransformWhenTranslated) {
-  const auto& translation = GetParam();
-  const auto& [position, orientation] = Translate(camera_, translation);
+TEST_P(CameraTranslateTest, DoesNotModifyOrientation) {
+  const auto translation = GetParam();
+  const auto orientation = camera_.orientation();
+  Translate(camera_, translation);
+  EXPECT_EQ(orientation, camera_.orientation());
+}
+
+TEST_P(CameraTranslateTest, UpdatesViewTransform) {
+  const auto translation = GetParam();
+  std::ignore = camera_.view_transform();  // verify translation invalidates previously cached view transform
+  const auto [position, orientation] = Translate(camera_, translation);
   const auto direction = orientation * kForward;
   const auto view_transform = glm::lookAt(position, position + direction, kUp);
   ExpectNearEqual(view_transform, camera_.view_transform());
 }
 
-std::string GetDirectionName(const glm::vec3& direction) {
+std::string GetDirectionName(const glm::vec3 direction) {
   if (direction == kZeroVector) return "ZeroVector";
   if (direction == kRight) return "Right";
   if (direction == kLeft) return "Left";
@@ -138,7 +146,7 @@ std::string GetDirectionName(const glm::vec3& direction) {
 INSTANTIATE_TEST_SUITE_P(CameraTranslateTestSuite,
                          CameraTranslateTest,
                          testing::Values(kZeroVector, kRight, kLeft, kUp, kDown, kForward, kBackward),
-                         [](const auto& test_param_info) { return GetDirectionName(test_param_info.param); });
+                         [](const auto test_param_info) { return GetDirectionName(test_param_info.param); });
 
 // =====================================================================================================================
 // CameraRotateTest
@@ -151,24 +159,31 @@ struct EulerAngles {
 
 class CameraRotateTest : public CameraTest, public testing::WithParamInterface<EulerAngles> {};
 
-CameraTest::Result Rotate(vktf::Camera& camera, const EulerAngles& euler_angles) {
-  auto& [pitch, yaw] = euler_angles;
-  const auto& position = camera.position();
+CameraTest::Result Rotate(vktf::Camera& camera, const EulerAngles euler_angles) {
+  const auto [pitch, yaw] = euler_angles;
+  const auto position = camera.position();
   const auto orientation = glm::angleAxis(yaw, kUp) * camera.orientation() * glm::angleAxis(pitch, kRight);
   camera.Rotate(pitch, yaw);
   return CameraTest::Result{.position = position, .orientation = orientation};
 }
 
-TEST_P(CameraRotateTest, HasCorrectWorldPositionAndOrientationWhenRotated) {
-  const auto& euler_angles = GetParam();
-  const auto& [position, orientation] = Rotate(camera_, euler_angles);
-  ExpectNearEqual(position, camera_.position());
+TEST_P(CameraRotateTest, UpdatesOrientation) {
+  const auto euler_angles = GetParam();
+  const auto [_, orientation] = Rotate(camera_, euler_angles);
   ExpectNearEqual(orientation, camera_.orientation());
 }
 
-TEST_P(CameraRotateTest, HasCorrectViewTransformWhenRotated) {
-  const auto& euler_angles = GetParam();
-  const auto& [position, orientation] = Rotate(camera_, euler_angles);
+TEST_P(CameraRotateTest, DoesNotModifyPosition) {
+  const auto euler_angles = GetParam();
+  const auto position = camera_.position();
+  Rotate(camera_, euler_angles);
+  EXPECT_EQ(position, camera_.position());
+}
+
+TEST_P(CameraRotateTest, UpdatesViewTransform) {
+  const auto euler_angles = GetParam();
+  std::ignore = camera_.view_transform();  // verify rotation invalidates previously cached view transform
+  const auto [position, orientation] = Rotate(camera_, euler_angles);
   const auto direction = orientation * kForward;
   const auto view_transform = glm::lookAt(position, position + direction, kUp);
   ExpectNearEqual(view_transform, camera_.view_transform());
@@ -194,8 +209,8 @@ INSTANTIATE_TEST_SUITE_P(CameraRotateTestSuite,
                                          EulerAngles{.pitch = kQuarterPi, .yaw = -kQuarterPi},
                                          EulerAngles{.pitch = -kQuarterPi, .yaw = kQuarterPi},
                                          EulerAngles{.pitch = -kQuarterPi, .yaw = -kQuarterPi}),
-                         [](const auto& test_param_info) {
-                           const auto& rotation = test_param_info.param;
+                         [](const auto test_param_info) {
+                           const auto rotation = test_param_info.param;
                            return std::format("Pitch{}Yaw{}", GetAngleName(rotation.pitch), GetAngleName(rotation.yaw));
                          });
 

@@ -27,13 +27,13 @@ protected:
   vktf::Log log_{info_ostream_, warning_ostream_, error_ostream_};
 };
 
-TEST_F(LogTest, StartsWithEmptyOutputStreams) {
+TEST_F(LogTest, DoesNotModifyOutputStreamsWhenConstructed) {
   EXPECT_EQ(0, info_ostream_.tellp());
   EXPECT_EQ(0, warning_ostream_.tellp());
   EXPECT_EQ(0, error_ostream_.tellp());
 }
 
-TEST_F(LogTest, InsertionOperatorWritesToCorrectOutputStreamWithInfoSeverity) {
+TEST_F(LogTest, StreamsMessagesWithInfoSeverityToTheInfoStream) {
   static constexpr std::string_view kInfoMessage = "INFO";
   log_(Severity::kInfo, source_location_) << kInfoMessage;
 
@@ -45,7 +45,7 @@ TEST_F(LogTest, InsertionOperatorWritesToCorrectOutputStreamWithInfoSeverity) {
   EXPECT_EQ(0, error_ostream_.tellp());
 }
 
-TEST_F(LogTest, InsertionOperatorWritesToCorrectOutputStreamWithWarningSeverity) {
+TEST_F(LogTest, StreamsMessagesWithWarningSeverityToTheWarningStream) {
   static constexpr std::string_view kWarningMessage = "WARNING";
   log_(Severity::kWarning, source_location_) << kWarningMessage;
 
@@ -57,7 +57,7 @@ TEST_F(LogTest, InsertionOperatorWritesToCorrectOutputStreamWithWarningSeverity)
   EXPECT_EQ(0, error_ostream_.tellp());
 }
 
-TEST_F(LogTest, InsertionOperatorWritesToCorrectOutputStreamWithErrorSeverity) {
+TEST_F(LogTest, StreamsMessagesWithErrorSeverityToTheErrorStream) {
   static constexpr std::string_view kErrorMessage = "ERROR";
   log_(Severity::kError, source_location_) << kErrorMessage;
 
@@ -69,7 +69,7 @@ TEST_F(LogTest, InsertionOperatorWritesToCorrectOutputStreamWithErrorSeverity) {
   EXPECT_EQ(expected_message, actual_message);
 }
 
-TEST_F(LogTest, InsertionOperatorChainingWritesToOneLine) {
+TEST_F(LogTest, StreamsChainedValuesToTheSameLine) {
   static constexpr std::string_view kMessagePartA = "A";
   static constexpr std::string_view kMessagePartB = "B";
   static constexpr std::string_view kMessagePartC = "C";
@@ -81,7 +81,7 @@ TEST_F(LogTest, InsertionOperatorChainingWritesToOneLine) {
   EXPECT_EQ(expected_message, actual_message);
 }
 
-TEST_F(LogTest, PrintsToCorrectOutputStreamWithInfoSeverity) {
+TEST_F(LogTest, PrintsMessagesWithInfoSeverityToTheInfoStream) {
   static constexpr std::string_view kInfoMessage = "INFO";
   log_(Severity::kInfo, source_location_).Print("{}", kInfoMessage);
 
@@ -93,7 +93,7 @@ TEST_F(LogTest, PrintsToCorrectOutputStreamWithInfoSeverity) {
   EXPECT_EQ(0, error_ostream_.tellp());
 }
 
-TEST_F(LogTest, PrintsToCorrectOutputStreamWithWarningSeverity) {
+TEST_F(LogTest, PrintsMessagesWithWarningSeverityToTheWarningStream) {
   static constexpr std::string_view kWarningMessage = "WARNING";
   log_(Severity::kWarning, source_location_).Print("{}", kWarningMessage);
 
@@ -105,7 +105,7 @@ TEST_F(LogTest, PrintsToCorrectOutputStreamWithWarningSeverity) {
   EXPECT_EQ(0, error_ostream_.tellp());
 }
 
-TEST_F(LogTest, PrintsToCorrectOutputStreamWithErrorSeverity) {
+TEST_F(LogTest, PrintsMessagesWithErrorSeverityToTheErrorStream) {
   static constexpr std::string_view kErrorMessage = "ERROR";
   log_(Severity::kError, source_location_).Print("{}", kErrorMessage);
 
