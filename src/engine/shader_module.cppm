@@ -5,9 +5,11 @@ module;
 #include <format>
 #include <fstream>
 #include <ios>
+#include <span>
 #include <spanstream>
 #include <stdexcept>
 #include <string>
+#include <vector>
 
 #include <glslang/Include/glslang_c_interface.h>
 #include <vulkan/vulkan.hpp>
@@ -66,19 +68,18 @@ namespace {
 constexpr std::size_t kSpirvWordSize = sizeof(SpirvWord);
 
 std::vector<SpirvWord> ReadSpirvFile(const std::filesystem::path& spirv_filepath) {
-  std::ifstream spirv_ifstream;
-  spirv_ifstream.exceptions(std::ios::failbit | std::ios::badbit);
-  spirv_ifstream.open(spirv_filepath, std::ios::ate | std::ios::binary);
-
-  const std::size_t spirv_size_bytes = spirv_ifstream.tellg();
+  const std::size_t spirv_size_bytes = std::filesystem::file_size(spirv_filepath);
   if (spirv_size_bytes == 0 || spirv_size_bytes % kSpirvWordSize != 0) {
     throw std::runtime_error{std::format("Invalid SPIR-V file with size {}", spirv_size_bytes)};
   }
 
+  std::ifstream spirv_ifstream;
+  spirv_ifstream.exceptions(std::ios::failbit | std::ios::badbit);
+  spirv_ifstream.open(spirv_filepath, std::ios::binary);
+
   std::vector<SpirvWord> spirv_binary(spirv_size_bytes / kSpirvWordSize);
   const std::span spirv_char_span{reinterpret_cast<char*>(spirv_binary.data()), spirv_size_bytes};
   std::ospanstream spirv_osstream{spirv_char_span};
-  spirv_ifstream.seekg(0, std::ios::beg);
   spirv_osstream << spirv_ifstream.rdbuf();
 
   if (static constexpr SpirvWord kSpirvMagicNumber = 0x07230203; spirv_binary[0] != kSpirvMagicNumber) {
@@ -89,16 +90,15 @@ std::vector<SpirvWord> ReadSpirvFile(const std::filesystem::path& spirv_filepath
 }
 
 std::string ReadGlslFile(const std::filesystem::path& glsl_filepath) {
+  const std::size_t glsl_size = std::filesystem::file_size(glsl_filepath);
+  if (glsl_size == 0) throw std::runtime_error{"Empty GLSL file"};
+
   std::ifstream glsl_ifstream;
   glsl_ifstream.exceptions(std::ios::failbit | std::ios::badbit);
-  glsl_ifstream.open(glsl_filepath, std::ios::ate);
-
-  const std::size_t glsl_size = glsl_ifstream.tellg();
-  if (glsl_size == 0) throw std::runtime_error{"Empty GLSL file"};
+  glsl_ifstream.open(glsl_filepath);
 
   std::string glsl_shader(glsl_size, '\0');
   std::ospanstream glsl_osstream{glsl_shader};
-  glsl_ifstream.seekg(0, std::ios::beg);
   glsl_osstream << glsl_ifstream.rdbuf();
 
   return glsl_shader;
@@ -150,7 +150,7 @@ std::vector<SpirvWord> GetSpirvBinary(const std::filesystem::path& shader_filepa
     return glslang::Compile(glsl_shader, glslang_stage, log);
 
   } catch (const std::runtime_error&) {
-    std::throw_with_nested(std::runtime_error{std::format("Failed to load shader {}", shader_filepath.string())});
+    std::throw_with_nested(std::runtime_error{std::format("Failed to load {}", shader_filepath.string())});
   }
 }
 
