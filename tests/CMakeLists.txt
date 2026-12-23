@@ -1,5 +1,6 @@
 add_executable(tests engine/camera_test.cpp
                      engine/data_view_test.cpp
+                     engine/glslang_compiler_test.cpp
                      engine/log_test.cpp)
 
 find_package(GTest CONFIG REQUIRED)
