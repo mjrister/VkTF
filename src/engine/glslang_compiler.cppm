@@ -68,7 +68,6 @@ private:
       CASE(GLSLANG_STAGE_CALLABLE)
       CASE(GLSLANG_STAGE_TASK)
       CASE(GLSLANG_STAGE_MESH)
-      CASE(GLSLANG_STAGE_COUNT)
 #undef CASE
       // clang-format on
       default:
@@ -125,9 +124,7 @@ void Print(Log& log, const Severity severity, Fn glslang_get_message, T* const g
   }
 }
 
-UniqueGlslangShader CreateGlslangShader(const std::string& glsl_shader,
-                                        const glslang_stage_t glslang_stage,
-                                        [[maybe_unused]] Log& log) {
+UniqueGlslangShader CreateGlslangShader(const std::string& glsl_shader, const glslang_stage_t glslang_stage, Log& log) {
   const glslang_input_t glslang_input{.language = GLSLANG_SOURCE_GLSL,
                                       .stage = glslang_stage,
                                       .client = GLSLANG_CLIENT_VULKAN,
@@ -144,31 +141,23 @@ UniqueGlslangShader CreateGlslangShader(const std::string& glsl_shader,
 
   auto glslang_shader = UniqueGlslangShader{glslang_shader_create(&glslang_input), glslang_shader_delete};
   if (glslang_shader == nullptr) {
-    throw std::runtime_error{
-        std::format("Shader creation failed at {} with GLSL source:\n{}", glslang_stage, glsl_shader)};
+    throw std::runtime_error{std::format("Shader creation failed at {}", glslang_stage)};
   }
 
   const auto glslang_shader_preprocess_result = glslang_shader_preprocess(glslang_shader.get(), &glslang_input);
-#ifndef NDEBUG
   Print(log, Severity::kInfo, glslang_shader_get_info_log, glslang_shader.get());
   Print(log, Severity::kInfo, glslang_shader_get_info_debug_log, glslang_shader.get());
-#endif
 
   if (glslang_shader_preprocess_result == 0) {
-    throw std::runtime_error{
-        std::format("Shader preprocessing failed at {} with GLSL source:\n{}", glslang_stage, glsl_shader)};
+    throw std::runtime_error{std::format("Shader preprocessing failed at {}", glslang_stage)};
   }
 
   const auto glslang_shader_parse_result = glslang_shader_parse(glslang_shader.get(), &glslang_input);
-#ifndef NDEBUG
   Print(log, Severity::kInfo, glslang_shader_get_info_log, glslang_shader.get());
   Print(log, Severity::kInfo, glslang_shader_get_info_debug_log, glslang_shader.get());
-#endif
 
   if (glslang_shader_parse_result == 0) {
-    throw std::runtime_error{std::format("Shader parsing failed at {} with GLSL source:\n{}",
-                                         glslang_stage,
-                                         glslang_shader_get_preprocessed_code(glslang_shader.get()))};
+    throw std::runtime_error{std::format("Shader parsing failed at {}", glslang_stage)};
   }
 
   return glslang_shader;
@@ -176,7 +165,7 @@ UniqueGlslangShader CreateGlslangShader(const std::string& glsl_shader,
 
 UniqueGlslangProgram CreateGlslangProgram(glslang_shader_t& glslang_shader,
                                           const glslang_stage_t glslang_stage,
-                                          [[maybe_unused]] Log& log) {
+                                          Log& log) {
   auto glslang_program = UniqueGlslangProgram{glslang_program_create(), glslang_program_delete};
   if (glslang_program == nullptr) {
     throw std::runtime_error{std::format("Shader program creation failed at {}", glslang_stage)};
@@ -184,15 +173,11 @@ UniqueGlslangProgram CreateGlslangProgram(glslang_shader_t& glslang_shader,
   glslang_program_add_shader(glslang_program.get(), &glslang_shader);
 
   const auto glslang_program_link_result = glslang_program_link(glslang_program.get(), kGlslangMessages);
-#ifndef NDEBUG
   Print(log, Severity::kInfo, glslang_program_get_info_log, glslang_program.get());
   Print(log, Severity::kInfo, glslang_program_get_info_debug_log, glslang_program.get());
-#endif
 
   if (glslang_program_link_result == 0) {
-    throw std::runtime_error{std::format("Shader program linking failed at {} with GLSL source:\n{}",
-                                         glslang_stage,
-                                         glslang_shader_get_preprocessed_code(&glslang_shader))};
+    throw std::runtime_error{std::format("Shader program linking failed at {}", glslang_stage)};
   }
 
   return glslang_program;
@@ -200,7 +185,7 @@ UniqueGlslangProgram CreateGlslangProgram(glslang_shader_t& glslang_shader,
 
 std::vector<SpirvWord> GenerateSpirvBinary(glslang_program_t& glslang_program,
                                            const glslang_stage_t glslang_stage,
-                                           [[maybe_unused]] Log& log) {
+                                           Log& log) {
   glslang_spv_options_t glslang_spirv_options{
 #ifndef NDEBUG
       .generate_debug_info = true,
@@ -212,16 +197,15 @@ std::vector<SpirvWord> GenerateSpirvBinary(glslang_program_t& glslang_program,
       .optimize_size = true
 #endif
   };
+
   glslang_program_SPIRV_generate_with_options(&glslang_program, glslang_stage, &glslang_spirv_options);
+  Print(log, Severity::kInfo, glslang_program_SPIRV_get_messages, &glslang_program);
 
   const auto spirv_size = glslang_program_SPIRV_get_size(&glslang_program);
   if (spirv_size == 0) throw std::runtime_error{std::format("SPIR-V generation failed at {}", glslang_stage)};
 
   std::vector<SpirvWord> spirv_binary(spirv_size);
   glslang_program_SPIRV_get(&glslang_program, spirv_binary.data());
-#ifndef NDEBUG
-  Print(log, Severity::kInfo, glslang_program_SPIRV_get_messages, &glslang_program);
-#endif
 
   return spirv_binary;
 }
