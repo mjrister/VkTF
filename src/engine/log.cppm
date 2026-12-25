@@ -18,9 +18,10 @@ namespace vktf {
 
 /**
  * @brief A thread-safe utility for logging messages with varying severity levels based on standard output streams.
+ * @warning This class does not support reentrancy.
  * @code
  * using Log::Severity;
- * const auto& log = Log::Default();
+ * auto& log = Log::Default();
  * log(Severity::kInfo) << "Hello, world";
  * log(Severity::kInfo).Print("The answer to life, the universe, and everything is {}", 42);
  * @endcode
