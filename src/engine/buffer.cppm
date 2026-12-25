@@ -2,6 +2,7 @@ module;
 
 #include <cassert>
 #include <cstring>
+#include <type_traits>
 #include <utility>
 
 #include <vk_mem_alloc.h>
@@ -129,6 +130,7 @@ public:
    * @warning @ref HostVisibleBuffer::MapMemory must be called before invoking this function.
    */
   template <typename T>
+    requires std::is_trivially_copyable_v<T>
   void Copy(const DataView<T> data_view) {
     assert(mapped_memory_ != nullptr);
     assert(data_view.size_bytes() <= size_bytes_);
