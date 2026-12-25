@@ -70,12 +70,6 @@ private:
   std::size_t size_ = 0;
 };
 
-template <typename T>
-DataView(const T&) -> DataView<T>;
-
-template <typename T, std::size_t N>
-DataView(const T (&)[N]) -> DataView<T>;  // NOLINT(*-c-arrays)
-
 template <typename R>
   requires DataRange<R, std::ranges::range_value_t<R>>
 DataView(const R&) -> DataView<std::ranges::range_value_t<R>>;
