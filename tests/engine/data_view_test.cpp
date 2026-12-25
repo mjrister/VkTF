@@ -1,5 +1,6 @@
 #include <array>
 #include <numbers>
+#include <type_traits>
 
 #include <gtest/gtest.h>
 
@@ -55,6 +56,14 @@ TEST(DataViewTest, IsConstructibleFromDataRange) {
   static_assert(kData.data() == kDataView.data());
   static_assert(kData.size() == kDataView.size());
   static_assert(sizeof(DataType) * kData.size() == kDataView.size_bytes());
+}
+
+TEST(DataViewTest, SupportsImplicitConversion) {
+  using DataView = vktf::DataView<DataType>;
+
+  static_assert(std::is_convertible_v<const DataType&, DataView>);
+  static_assert(std::is_convertible_v<const DataType(&)[3], DataView>);  // NOLINT(*-c-arrays)
+  static_assert(std::is_convertible_v<const std::array<DataType, 3>&, DataView>);
 }
 
 TEST(DataViewDeathTest, AssertsWhenCreatedWithNullPointerAndNonZeroSize) {
