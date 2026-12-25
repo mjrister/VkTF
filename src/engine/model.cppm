@@ -18,8 +18,8 @@ module;
 #include <variant>
 #include <vector>
 
-#include <ktx.h>
 #include <glm/glm.hpp>
+#include <ktx.h>
 #include <vulkan/vulkan.hpp>
 
 export module model;

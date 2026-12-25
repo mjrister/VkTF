@@ -2,8 +2,8 @@ module;
 
 #include <array>
 
-#include <ktx.h>
 #include <glm/glm.hpp>
+#include <ktx.h>
 #include <vulkan/vulkan.hpp>
 
 export module material;

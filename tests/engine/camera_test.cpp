@@ -1,9 +1,9 @@
 #include <format>
 
-#include <gtest/gtest.h>
 #include <glm/glm.hpp>
 #include <glm/gtc/constants.hpp>
 #include <glm/gtc/quaternion.hpp>
+#include <gtest/gtest.h>
 
 import camera;
 

@@ -8,7 +8,10 @@ BinPackParameters: false
 BreakBeforeBinaryOperators: NonAssignment
 ColumnLimit: 120
 DerivePointerAlignment: false
-IncludeBlocks: Preserve
+IncludeBlocks: Regroup
+IncludeCategories:
+  - { Regex: '^<[a-z_]+>$', Priority: 1 }  # standard library
+  - { Regex: '^<.*>$',      Priority: 2 }  # third party
+  - { Regex: '.*',          Priority: 3 }  # project
 InsertNewlineAtEOF: true
-PointerAlignment: Left
 QualifierAlignment: Left
