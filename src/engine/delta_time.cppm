@@ -13,7 +13,7 @@ public:
   using FloatSeconds = std::chrono::duration<float>;
 
   /** @brief Gets the amount of time elapsed since the previous frame in seconds. */
-  [[nodiscard]] FloatSeconds::rep get() const noexcept { return delta_time_; }
+  [[nodiscard]] FloatSeconds get() const noexcept { return delta_time_; }
 
   /** @brief Calculates the amount of time elapsed since this function was last called. */
   void Update() noexcept;
@@ -23,7 +23,7 @@ private:
   using TimePoint = std::chrono::time_point<Clock>;
 
   TimePoint previous_time_ = Clock::now();
-  FloatSeconds::rep delta_time_ = 0.0f;
+  FloatSeconds delta_time_{0.0f};
 };
 
 }  // namespace vktf
@@ -34,8 +34,7 @@ namespace vktf {
 
 void DeltaTime::Update() noexcept {
   const auto current_time = Clock::now();
-  const auto float_seconds = std::chrono::duration_cast<FloatSeconds>(current_time - previous_time_);
-  delta_time_ = float_seconds.count();
+  delta_time_ = std::chrono::duration_cast<FloatSeconds>(current_time - previous_time_);
   previous_time_ = current_time;
 }
 

@@ -52,9 +52,9 @@ vktf::Window CreateWindow() {
   return window;
 }
 
-void HandleKeyEvents(const vktf::Window& window, vktf::Camera& camera, const vktf::DeltaTime delta_time) {
+void HandleKeyEvents(const vktf::Window& window, vktf::Camera& camera, const vktf::DeltaTime::FloatSeconds delta_time) {
   static constexpr auto kTranslateSpeed = 6.0f;
-  const auto translation_step = kTranslateSpeed * delta_time.get();
+  const auto translation_step = kTranslateSpeed * delta_time.count();
   camera.Translate(glm::vec3{translation_step * (window.IsKeyPressed(GLFW_KEY_D) - window.IsKeyPressed(GLFW_KEY_A)),
                              0.0f,
                              translation_step * (window.IsKeyPressed(GLFW_KEY_S) - window.IsKeyPressed(GLFW_KEY_W))});

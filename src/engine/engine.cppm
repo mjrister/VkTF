@@ -73,12 +73,12 @@ public:
    * @note This function does not perform rendering. The caller is therefore expected to invoke @ref Engine::Render in
    *       the @p main_loop callback.
    */
-  template <std::invocable<DeltaTime> Fn>
-  void Run(const Window& window, Fn&& main_loop) const {
+  template <std::invocable<DeltaTime::FloatSeconds> Fn>
+  void Run(const Window& window, Fn main_loop) const {
     for (DeltaTime delta_time; !window.IsClosed();) {
       delta_time.Update();
       window.Update();
-      std::forward<Fn>(main_loop)(delta_time);
+      main_loop(delta_time.get());
     }
     device_->waitIdle();
   }
