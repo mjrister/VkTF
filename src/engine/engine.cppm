@@ -145,7 +145,15 @@ constexpr std::initializer_list<const char*> kRequiredInstanceLayers{
 #endif
 };
 
-constexpr std::initializer_list kRequiredDeviceExtension{VK_KHR_SWAPCHAIN_EXTENSION_NAME};
+constexpr std::initializer_list kRequiredDeviceExtension{vk::KHRSwapchainExtensionName};
+
+std::vector<const char*> GetRequiredInstanceExtensions() {
+  auto required_extensions = Window::GetRequiredInstanceExtensions();
+#ifndef NDEBUG
+  required_extensions.push_back(vk::EXTDebugUtilsExtensionName);
+#endif
+  return required_extensions;
+}
 
 vk::PhysicalDeviceFeatures GetEnabledFeatures(const vk::PhysicalDeviceFeatures& physical_device_features) {
   return vk::PhysicalDeviceFeatures{.samplerAnisotropy = physical_device_features.samplerAnisotropy,
@@ -395,7 +403,8 @@ void UpdateGlobalDescriptorSets(const vk::Device device,
 Engine::Engine(const Window& window)
     : instance_{Instance::CreateInfo{.application_info = vk::ApplicationInfo{.apiVersion = kVulkanApiVersion},
                                      .required_layers = kRequiredInstanceLayers,
-                                     .required_extensions = Window::GetRequiredInstanceExtensions()}},
+                                     .required_extensions = GetRequiredInstanceExtensions(),
+                                     .log = Log::Default()}},
       surface_{window.CreateSurface(*instance_)},
       physical_device_{
           *instance_,
