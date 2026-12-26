@@ -43,10 +43,10 @@ constexpr std::size_t kMaxRenderFrames = 2;
  * @brief The core graphics engine that orchestrates Vulkan initialization and rendering.
  * @details This class handles Vulkan initialization and defines the primary APIs for loading and rendering glTF scenes.
  * @code
- * const vktf::Window window{"VkTF"};
+ * vktf::Window window{"VkTF"};
  * vktf::Engine engine{window};
  * if (auto scene = engine.Load({"path/to/asset0.gltf", "path/to/asset1.gltf"})) {
- *   engine.Run(window, [&](const auto delta_time) mutable {
+ *   engine.Run([&](const auto delta_time) mutable {
  *     HandleInputEvents(window, *scene, delta_time);
  *     engine.Render(*scene);
  *   });
@@ -58,9 +58,11 @@ public:
   /**
    * @brief Creates a @ref Engine.
    * @details This function initializes a Vulkan application and creates resources needed for frame-in-flight rendering.
-   * @param window The application window for creating a swapchain surface.
+   * @param window The application window for presenting rendered frames and processing input events.
+   * @param log The log for writing engine and Vulkan messages.
+   * @warning The caller is responsible for ensuring the window and log outlive the engine.
    */
-  explicit Engine(const Window& window);
+  explicit Engine(Window& window, Log& log = Log::Default());
 
   /**
    * @brief Begins the main application loop.
@@ -68,16 +70,15 @@ public:
    *          the delta time, polls the window for input events, and invokes a provided callback to allow an application
    *          to handle events and render a scene on a per-frame basis.
    * @tparam Fn The callable function type for @p main_loop.
-   * @param window The application window for processing input events.
    * @param main_loop The main application loop that will be invoked once per frame.
    * @note This function does not perform rendering. The caller is therefore expected to invoke @ref Engine::Render in
    *       the @p main_loop callback.
    */
   template <std::invocable<DeltaTime::FloatSeconds> Fn>
-  void Run(const Window& window, Fn main_loop) const {
-    for (DeltaTime delta_time; !window.IsClosed();) {
+  void Run(Fn main_loop) const {
+    for (DeltaTime delta_time; !window_->IsClosed();) {
       delta_time.Update();
-      window.Update();
+      window_->Update();
       main_loop(delta_time.get());
     }
     device_->waitIdle();
@@ -89,11 +90,9 @@ public:
    *          meshes, materials, and textures to device-local memory, initializing frame-dependent uniform buffers for
    *          global resources, and constructing a combined scene graph for all supported models in the scene.
    * @param gltf_filepaths The glTF asset filepaths to load.
-   * @param log The log for writing messages when creating a scene.
    * @return A scene containing all supported glTF assets or @c std::nullopt if none could be loaded.
    */
-  [[nodiscard]] std::optional<Scene> Load(const std::span<const std::filesystem::path> gltf_filepaths,
-                                          Log& log = Log::Default());
+  [[nodiscard]] std::optional<Scene> Load(std::span<const std::filesystem::path> gltf_filepaths);
 
   /**
    * @brief Renders a scene for the current frame.
@@ -106,6 +105,8 @@ public:
 
 private:
   std::size_t current_frame_index_ = 0;
+  Window* window_;
+  Log* log_;
   Instance instance_;
   vk::UniqueSurfaceKHR surface_;
   PhysicalDevice physical_device_;
@@ -400,11 +401,13 @@ void UpdateGlobalDescriptorSets(const vk::Device device,
 
 }  // namespace
 
-Engine::Engine(const Window& window)
-    : instance_{Instance::CreateInfo{.application_info = vk::ApplicationInfo{.apiVersion = kVulkanApiVersion},
+Engine::Engine(Window& window, Log& log)
+    : window_{&window},
+      log_{&log},
+      instance_{Instance::CreateInfo{.application_info = vk::ApplicationInfo{.apiVersion = kVulkanApiVersion},
                                      .required_layers = kRequiredInstanceLayers,
                                      .required_extensions = GetRequiredInstanceExtensions(),
-                                     .log = Log::Default()}},
+                                     .log = log}},
       surface_{window.CreateSurface(*instance_)},
       physical_device_{
           *instance_,
@@ -465,8 +468,9 @@ Engine::Engine(const Window& window)
       global_descriptor_set_layout_{CreateGlobalDescriptorSetLayout(*device_)},
       global_descriptor_pool_{CreateGlobalDescriptorPool(*device_, *global_descriptor_set_layout_)} {}
 
-std::optional<Scene> Engine::Load(const std::span<const std::filesystem::path> gltf_filepaths, Log& log) {
+std::optional<Scene> Engine::Load(const std::span<const std::filesystem::path> gltf_filepaths) {
   using Severity = Log::Severity;
+  auto& log = *log_;
 
   const auto gltf_assets =
       gltf_filepaths  //

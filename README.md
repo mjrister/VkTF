@@ -19,11 +19,11 @@ A physically based Vulkan glTF renderer in C++23.
 This example uses the high-level API to load and render a scene composed of multiple glTF assets.
 
 ```C++
-const vktf::Window window{"VkTF"};
+vktf::Window window{"VkTF"};
 vktf::Engine engine{window};
 
 if (auto scene = engine.Load({"path/to/asset0.gltf", "path/to/asset1.gltf"})) {
-  engine.Run(window, [&](const auto delta_time) {
+  engine.Run([&](const auto delta_time) {
     // Process input events, run physics simulations, etc.
     engine.Render(*scene);
   });

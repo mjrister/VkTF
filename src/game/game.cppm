@@ -92,10 +92,10 @@ vktf::Scene LoadScene(vktf::Engine& engine) {
 namespace game {
 
 void Start() {
-  const auto window = CreateWindow();
+  auto window = CreateWindow();
   vktf::Engine engine{window};
 
-  engine.Run(window, [&window, &engine, scene = LoadScene(engine)](const auto delta_time) mutable {
+  engine.Run([&window, &engine, scene = LoadScene(engine)](const auto delta_time) mutable {
     auto& camera = scene.camera();
     HandleKeyEvents(window, camera, delta_time);
     HandleMouseEvents(window, camera);

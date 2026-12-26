@@ -82,7 +82,7 @@ public:
   [[nodiscard]] bool IsClosed() const noexcept { return glfwWindowShouldClose(glfw_window_.get()) == GLFW_TRUE; }
 
   /** @brief Sets the window close flag. */
-  void Close() const noexcept { glfwSetWindowShouldClose(glfw_window_.get(), GLFW_TRUE); }
+  void Close() noexcept { glfwSetWindowShouldClose(glfw_window_.get(), GLFW_TRUE); }
 
   /** @brief Polls window events and processes registered callbacks. */
   static void Update() noexcept { glfwPollEvents(); }
