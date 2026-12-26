@@ -1,5 +1,6 @@
 module;
 
+#include <algorithm>
 #include <filesystem>
 #include <format>
 #include <memory>
@@ -55,8 +56,7 @@ namespace {
 using Severity = Log::Severity;
 
 ktx_transcode_fmt_e SelectKtxTranscodeFormat(ktxTexture2& ktx_texture2,
-                                             const vk::PhysicalDeviceFeatures& physical_device_features,
-                                             [[maybe_unused]] Log& log) {
+                                             const vk::PhysicalDeviceFeatures& physical_device_features) {
   const auto components = ktxTexture2_GetNumComponents(&ktx_texture2);
   if (components != 3 && components != 4) {  // TODO: add support for single and dual channel images
     throw std::runtime_error{std::format("Unsupported image format with {} components", components)};
@@ -72,7 +72,7 @@ ktx_transcode_fmt_e SelectKtxTranscodeFormat(ktxTexture2& ktx_texture2,
       if (has_etc2_support) return has_alpha ? KTX_TTF_ETC2_RGBA : KTX_TTF_ETC1_RGB;
       if (has_bc_support) return KTX_TTF_BC7_RGBA;
       break;
-    case KHR_DF_MODEL_UASTC:
+    case KHR_DF_MODEL_UASTC:  // TODO: transcode to RGBA32 instead of ETC for non-color textures to avoid quality loss
       if (has_astc_support) return KTX_TTF_ASTC_4x4_RGBA;
       if (has_bc_support) return KTX_TTF_BC7_RGBA;
       if (has_etc2_support) return has_alpha ? KTX_TTF_ETC2_RGBA : KTX_TTF_ETC1_RGB;
@@ -81,11 +81,7 @@ ktx_transcode_fmt_e SelectKtxTranscodeFormat(ktxTexture2& ktx_texture2,
       std::unreachable();  // basis universal only supports ETC1S/UASTC transmission formats
   }
 
-#ifndef NDEBUG
-  log(Severity::kInfo) << std::format("No supported texture compression format could be found. Decompressing to {}",
-                                      ktxTranscodeFormatString(KTX_TTF_RGBA32));
-#endif
-  return KTX_TTF_RGBA32;  // fallback to RGBA32 if no supported transcode format is found
+  return KTX_TTF_RGBA32;
 }
 
 }  // namespace
@@ -105,8 +101,12 @@ UniqueKtxTexture2 Load(const std::filesystem::path& ktx_filepath,
   }
 
   if (ktxTexture2_NeedsTranscoding(ktx_texture2.get())) {
-    const auto ktx_transcode_format = SelectKtxTranscodeFormat(*ktx_texture2, physical_device_features, log);
-
+    const auto ktx_transcode_format = SelectKtxTranscodeFormat(*ktx_texture2, physical_device_features);
+    if (ktx_transcode_format == KTX_TTF_RGBA32) {
+      log(Severity::kWarning) << std::format("No suitable texture compression for {}; decompressing to {}",
+                                             ktx_filepath.string(),
+                                             ktxTranscodeFormatString(KTX_TTF_RGBA32));
+    }
     if (const auto ktx_error_code = ktxTexture2_TranscodeBasis(ktx_texture2.get(), ktx_transcode_format, 0);
         ktx_error_code != KTX_SUCCESS) {
       throw std::runtime_error{std::format("Failed to transcode {} to {} with error {}",
