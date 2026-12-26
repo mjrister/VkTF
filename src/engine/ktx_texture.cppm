@@ -18,7 +18,7 @@ import log;
 namespace vktf::ktx {
 
 /** @brief A type alias for a @c unique_ptr that manages the lifetime of a @c ktxTexture2. */
-export using UniqueKtxTexture2 = std::unique_ptr<ktxTexture2, void (*)(ktxTexture2*) noexcept>;
+export using UniqueKtxTexture2 = std::unique_ptr<ktxTexture2, decltype(&ktxTexture2_Destroy)>;
 
 /**
  * @brief Loads a Khronos Texture (KTX) 2.0 texture.
@@ -53,11 +53,6 @@ namespace vktf::ktx {
 namespace {
 
 using Severity = Log::Severity;
-
-void DestroyKtxTexture2(ktxTexture2* const ktx_texture2) noexcept {
-  auto* const ktx_texture = ktxTexture(ktx_texture2);
-  ktxTexture_Destroy(ktx_texture);
-}
 
 ktx_transcode_fmt_e SelectKtxTranscodeFormat(ktxTexture2& ktx_texture2,
                                              const vk::PhysicalDeviceFeatures& physical_device_features,
@@ -98,7 +93,7 @@ ktx_transcode_fmt_e SelectKtxTranscodeFormat(ktxTexture2& ktx_texture2,
 UniqueKtxTexture2 Load(const std::filesystem::path& ktx_filepath,
                        const vk::PhysicalDeviceFeatures& physical_device_features,
                        Log& log) {
-  UniqueKtxTexture2 ktx_texture2{nullptr, DestroyKtxTexture2};
+  UniqueKtxTexture2 ktx_texture2{nullptr, ktxTexture2_Destroy};
 
   if (const auto ktx_error_code = ktxTexture2_CreateFromNamedFile(ktx_filepath.string().c_str(),
                                                                   KTX_TEXTURE_CREATE_CHECK_GLTF_BASISU_BIT,
@@ -126,9 +121,10 @@ UniqueKtxTexture2 Load(const std::filesystem::path& ktx_filepath,
 
 std::vector<vk::BufferImageCopy> GetBufferImageCopies(const ktxTexture2& ktx_texture2) {
   return std::views::iota(0u, ktx_texture2.numLevels)
-         | std::views::transform([ktx_texture = ktxTexture(&ktx_texture2)](const auto mip_level) {
+         // NOLINTNEXTLINE(cppcoreguidelines-pro-type-const-cast): libktx only reads from the texture here
+         | std::views::transform([ktx_texture = const_cast<ktxTexture2*>(&ktx_texture2)](const auto mip_level) {
              ktx_size_t image_offset = 0;
-             if (const auto ktx_error_code = ktxTexture_GetImageOffset(ktx_texture, mip_level, 0, 0, &image_offset);
+             if (const auto ktx_error_code = ktxTexture2_GetImageOffset(ktx_texture, mip_level, 0, 0, &image_offset);
                  ktx_error_code != KTX_SUCCESS) {
                throw std::runtime_error{std::format("Failed to get image offset for mip level {} with error {}",
                                                     mip_level,
