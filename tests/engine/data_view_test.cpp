@@ -13,18 +13,18 @@ using DataType = float;
 TEST(DataViewTest, IsDefaultConstructible) {
   static constexpr vktf::DataView<int> kDataView;
 
-  static_assert(nullptr == kDataView.data());
-  static_assert(0 == kDataView.size());
-  static_assert(0 == kDataView.size_bytes());
+  static_assert(kDataView.data() == nullptr);
+  static_assert(kDataView.size() == 0);
+  static_assert(kDataView.size_bytes() == 0);
 }
 
 TEST(DataViewTest, IsConstructibleFromSingleValue) {
   static constexpr auto kData = std::numbers::pi_v<DataType>;
   static constexpr vktf::DataView kDataView{kData};
 
-  static_assert(&kData == kDataView.data());
-  static_assert(1 == kDataView.size());
-  static_assert(sizeof(DataType) == kDataView.size_bytes());
+  static_assert(kDataView.data() == &kData);
+  static_assert(kDataView.size() == 1);
+  static_assert(kDataView.size_bytes() == sizeof(DataType));
 }
 
 TEST(DataViewTest, IsConstructibleFromPointerAndSize) {
@@ -34,9 +34,9 @@ TEST(DataViewTest, IsConstructibleFromPointerAndSize) {
   static constexpr auto kDataViewSize = kData.size() - kOffset;
   static constexpr vktf::DataView kDataView{kDataViewPtr, kDataViewSize};
 
-  static_assert(kDataViewPtr == kDataView.data());
-  static_assert(kDataViewSize == kDataView.size());
-  static_assert(sizeof(DataType) * kDataViewSize == kDataView.size_bytes());
+  static_assert(kDataView.data() == kDataViewPtr);
+  static_assert(kDataView.size() == kDataViewSize);
+  static_assert(kDataView.size_bytes() == sizeof(DataType) * kDataViewSize);
 }
 
 TEST(DataViewTest, IsConstructibleFromCArray) {
@@ -44,18 +44,18 @@ TEST(DataViewTest, IsConstructibleFromCArray) {
   static constexpr auto kDataViewSize = std::size(kData);
   static constexpr vktf::DataView kDataView{kData};
 
-  static_assert(kData == kDataView.data());
-  static_assert(kDataViewSize == kDataView.size());
-  static_assert(sizeof(DataType) * kDataViewSize == kDataView.size_bytes());
+  static_assert(kDataView.data() == kData);
+  static_assert(kDataView.size() == kDataViewSize);
+  static_assert(kDataView.size_bytes() == sizeof(DataType) * kDataViewSize);
 }
 
 TEST(DataViewTest, IsConstructibleFromDataRange) {
   static constexpr std::array kData{0.0f, 1.0f, 2.0f};
   static constexpr vktf::DataView kDataView{kData};
 
-  static_assert(kData.data() == kDataView.data());
-  static_assert(kData.size() == kDataView.size());
-  static_assert(sizeof(DataType) * kData.size() == kDataView.size_bytes());
+  static_assert(kDataView.data() == kData.data());
+  static_assert(kDataView.size() == kData.size());
+  static_assert(kDataView.size_bytes() == sizeof(DataType) * kData.size());
 }
 
 TEST(DataViewTest, SupportsImplicitConversion) {

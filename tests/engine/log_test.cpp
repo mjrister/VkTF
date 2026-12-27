@@ -28,9 +28,9 @@ protected:
 };
 
 TEST_F(LogTest, DoesNotModifyOutputStreamsWhenConstructed) {
-  EXPECT_EQ(0, info_ostream_.tellp());
-  EXPECT_EQ(0, warning_ostream_.tellp());
-  EXPECT_EQ(0, error_ostream_.tellp());
+  EXPECT_EQ(info_ostream_.tellp(), 0);
+  EXPECT_EQ(warning_ostream_.tellp(), 0);
+  EXPECT_EQ(error_ostream_.tellp(), 0);
 }
 
 TEST_F(LogTest, StreamsMessagesWithInfoSeverityToTheInfoStream) {
@@ -40,9 +40,9 @@ TEST_F(LogTest, StreamsMessagesWithInfoSeverityToTheInfoStream) {
   const auto expected_message = GetLogFormat(kInfoMessage);
   const auto actual_message = info_ostream_.str();
 
-  EXPECT_EQ(expected_message, actual_message);
-  EXPECT_EQ(0, warning_ostream_.tellp());
-  EXPECT_EQ(0, error_ostream_.tellp());
+  EXPECT_EQ(actual_message, expected_message);
+  EXPECT_EQ(warning_ostream_.tellp(), 0);
+  EXPECT_EQ(error_ostream_.tellp(), 0);
 }
 
 TEST_F(LogTest, StreamsMessagesWithWarningSeverityToTheWarningStream) {
@@ -52,9 +52,9 @@ TEST_F(LogTest, StreamsMessagesWithWarningSeverityToTheWarningStream) {
   const auto expected_message = GetLogFormat(kWarningMessage);
   const auto actual_message = warning_ostream_.str();
 
-  EXPECT_EQ(0, info_ostream_.tellp());
-  EXPECT_EQ(expected_message, actual_message);
-  EXPECT_EQ(0, error_ostream_.tellp());
+  EXPECT_EQ(info_ostream_.tellp(), 0);
+  EXPECT_EQ(actual_message, expected_message);
+  EXPECT_EQ(error_ostream_.tellp(), 0);
 }
 
 TEST_F(LogTest, StreamsMessagesWithErrorSeverityToTheErrorStream) {
@@ -64,9 +64,9 @@ TEST_F(LogTest, StreamsMessagesWithErrorSeverityToTheErrorStream) {
   const auto expected_message = GetLogFormat(kErrorMessage);
   const auto actual_message = error_ostream_.str();
 
-  EXPECT_EQ(0, info_ostream_.tellp());
-  EXPECT_EQ(0, warning_ostream_.tellp());
-  EXPECT_EQ(expected_message, actual_message);
+  EXPECT_EQ(info_ostream_.tellp(), 0);
+  EXPECT_EQ(warning_ostream_.tellp(), 0);
+  EXPECT_EQ(actual_message, expected_message);
 }
 
 TEST_F(LogTest, StreamsChainedValuesToTheSameLine) {
@@ -78,7 +78,7 @@ TEST_F(LogTest, StreamsChainedValuesToTheSameLine) {
   const auto expected_message = GetLogFormat(std::format("{}{}{}", kMessagePartA, kMessagePartB, kMessagePartC));
   const auto actual_message = info_ostream_.str();
 
-  EXPECT_EQ(expected_message, actual_message);
+  EXPECT_EQ(actual_message, expected_message);
 }
 
 TEST_F(LogTest, PrintsMessagesWithInfoSeverityToTheInfoStream) {
@@ -88,9 +88,9 @@ TEST_F(LogTest, PrintsMessagesWithInfoSeverityToTheInfoStream) {
   const auto expected_message = GetLogFormat(kInfoMessage);
   const auto actual_message = info_ostream_.str();
 
-  EXPECT_EQ(expected_message, actual_message);
-  EXPECT_EQ(0, warning_ostream_.tellp());
-  EXPECT_EQ(0, error_ostream_.tellp());
+  EXPECT_EQ(actual_message, expected_message);
+  EXPECT_EQ(warning_ostream_.tellp(), 0);
+  EXPECT_EQ(error_ostream_.tellp(), 0);
 }
 
 TEST_F(LogTest, PrintsMessagesWithWarningSeverityToTheWarningStream) {
@@ -100,9 +100,9 @@ TEST_F(LogTest, PrintsMessagesWithWarningSeverityToTheWarningStream) {
   const auto expected_message = GetLogFormat(kWarningMessage);
   const auto actual_message = warning_ostream_.str();
 
-  EXPECT_EQ(0, info_ostream_.tellp());
-  EXPECT_EQ(expected_message, actual_message);
-  EXPECT_EQ(0, error_ostream_.tellp());
+  EXPECT_EQ(info_ostream_.tellp(), 0);
+  EXPECT_EQ(actual_message, expected_message);
+  EXPECT_EQ(error_ostream_.tellp(), 0);
 }
 
 TEST_F(LogTest, PrintsMessagesWithErrorSeverityToTheErrorStream) {
@@ -112,9 +112,9 @@ TEST_F(LogTest, PrintsMessagesWithErrorSeverityToTheErrorStream) {
   const auto expected_message = GetLogFormat(kErrorMessage);
   const auto actual_message = error_ostream_.str();
 
-  EXPECT_EQ(0, info_ostream_.tellp());
-  EXPECT_EQ(0, warning_ostream_.tellp());
-  EXPECT_EQ(expected_message, actual_message);
+  EXPECT_EQ(info_ostream_.tellp(), 0);
+  EXPECT_EQ(warning_ostream_.tellp(), 0);
+  EXPECT_EQ(actual_message, expected_message);
 }
 
 }  // namespace

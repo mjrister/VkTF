@@ -11,7 +11,6 @@ import log;
 namespace {
 
 constexpr auto kShaderStage = GLSLANG_STAGE_VERTEX;
-
 constexpr vktf::SpirvWord kSpirvMagicNumber = 0x07230203;
 
 constexpr auto* kValidShader = R"(
@@ -40,7 +39,7 @@ protected:
 TEST_F(GlslangCompilerTest, CompilesValidShaderToSpirv) {
   static const auto spirv_binary = vktf::glslang::Compile(kValidShader, kShaderStage, log_);
   ASSERT_FALSE(spirv_binary.empty());
-  EXPECT_EQ(kSpirvMagicNumber, spirv_binary.front());
+  EXPECT_EQ(spirv_binary.front(), kSpirvMagicNumber);
 }
 
 TEST_F(GlslangCompilerTest, ThrowsWhenShaderHasSyntaxError) {
@@ -54,9 +53,9 @@ TEST_F(GlslangCompilerTest, ThrowsWhenShaderIsMissingEntryPoint) {
 
 TEST_F(GlslangCompilerTest, LogsMessagesToTheInfoStreamWhenCompilationFails) {
   EXPECT_THROW((std::ignore = vktf::glslang::Compile(kShaderWithSyntaxError, kShaderStage, log_)), std::runtime_error);
-  EXPECT_NE(0, info_ostream_.tellp());  // avoid checking message contents because they may vary by glslang version
-  EXPECT_EQ(0, warning_ostream_.tellp());
-  EXPECT_EQ(0, error_ostream_.tellp());
+  EXPECT_NE(info_ostream_.tellp(), 0);  // avoid checking message contents because they may vary by glslang version
+  EXPECT_EQ(warning_ostream_.tellp(), 0);
+  EXPECT_EQ(error_ostream_.tellp(), 0);
 }
 
 }  // namespace

@@ -9,10 +9,6 @@ import camera;
 
 namespace {
 
-// =====================================================================================================================
-// Constants
-// =====================================================================================================================
-
 constexpr auto kHalfPi = glm::half_pi<float>();
 constexpr auto kQuarterPi = glm::quarter_pi<float>();
 constexpr auto kEpsilon = 1.0e-6f;
@@ -33,20 +29,15 @@ constexpr vktf::Camera::ViewFrustum kViewFrustum{.field_of_view_y = kHalfPi,
                                                  .z_near = 0.1f,
                                                  .z_far = 1.0e6f};
 
-// =====================================================================================================================
-// Assertions
-// =====================================================================================================================
-
-template <glm::length_t N>
-void ExpectNearEqual(const glm::vec<N, float>& lhs, const glm::vec<N, float>& rhs) {
-  for (auto i = 0; i < N; ++i) {
-    EXPECT_NEAR(lhs[i], rhs[i], kEpsilon) << std::format("Vector elements at {} are not equal", i);
+void ExpectNearEqual(const glm::vec3& lhs, const glm::vec3& rhs) {
+  for (auto i = 0; i < glm::vec3::length(); ++i) {
+    EXPECT_NEAR(lhs[i], rhs[i], kEpsilon);
   }
 }
 
 void ExpectNearEqual(const glm::quat& lhs, const glm::quat& rhs) {
   for (auto i = 0; i < glm::quat::length(); ++i) {
-    EXPECT_NEAR(lhs[i], rhs[i], kEpsilon) << std::format("Quaternion elements at {} are not equal", i);
+    EXPECT_NEAR(lhs[i], rhs[i], kEpsilon);
   }
 }
 
@@ -54,7 +45,7 @@ template <glm::length_t N, glm::length_t M>
 void ExpectNearEqual(const glm::mat<N, M, float>& lhs, const glm::mat<N, M, float>& rhs) {
   for (auto i = 0; i < N; ++i) {
     for (auto j = 0; j < M; ++j) {
-      EXPECT_NEAR(lhs[i][j], rhs[i][j], kEpsilon) << std::format("Matrix elements at ({},{}) are not equal", i, j);
+      EXPECT_NEAR(lhs[i][j], rhs[i][j], kEpsilon);
     }
   }
 }
@@ -120,7 +111,7 @@ TEST_P(CameraTranslateTest, DoesNotModifyOrientation) {
   const auto translation = GetParam();
   const auto orientation = camera_.orientation();
   Translate(camera_, translation);
-  EXPECT_EQ(orientation, camera_.orientation());
+  EXPECT_EQ(camera_.orientation(), orientation);
 }
 
 TEST_P(CameraTranslateTest, UpdatesViewTransform) {
@@ -143,7 +134,7 @@ std::string GetDirectionName(const glm::vec3 direction) {
   return kInvalidTestNameChar;
 }
 
-INSTANTIATE_TEST_SUITE_P(CameraTranslateTestSuite,
+INSTANTIATE_TEST_SUITE_P(/*CameraTranslateTestSuite*/,
                          CameraTranslateTest,
                          testing::Values(kZeroVector, kRight, kLeft, kUp, kDown, kForward, kBackward),
                          [](const auto test_param_info) { return GetDirectionName(test_param_info.param); });
@@ -177,7 +168,7 @@ TEST_P(CameraRotateTest, DoesNotModifyPosition) {
   const auto euler_angles = GetParam();
   const auto position = camera_.position();
   Rotate(camera_, euler_angles);
-  EXPECT_EQ(position, camera_.position());
+  EXPECT_EQ(camera_.position(), position);
 }
 
 TEST_P(CameraRotateTest, UpdatesViewTransform) {
@@ -198,7 +189,7 @@ std::string GetAngleName(const float angle) {
   return kInvalidTestNameChar;
 }
 
-INSTANTIATE_TEST_SUITE_P(CameraRotateTestSuite,
+INSTANTIATE_TEST_SUITE_P(/*CameraRotateTestSuite*/,
                          CameraRotateTest,
                          testing::Values(EulerAngles{.pitch = 0.0f, .yaw = 0.0f},
                                          EulerAngles{.pitch = kQuarterPi, .yaw = 0.0f},
