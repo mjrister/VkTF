@@ -146,7 +146,7 @@ constexpr std::initializer_list<const char*> kRequiredInstanceLayers{
 #endif
 };
 
-constexpr std::initializer_list kRequiredDeviceExtension{vk::KHRSwapchainExtensionName};
+constexpr std::initializer_list<const char*> kRequiredDeviceExtension{vk::KHRSwapchainExtensionName};
 
 std::vector<const char*> GetRequiredInstanceExtensions() {
   auto required_extensions = Window::GetRequiredInstanceExtensions();
