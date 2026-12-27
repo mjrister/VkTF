@@ -7,7 +7,6 @@ module;
 #include <cstdint>
 #include <filesystem>
 #include <future>
-#include <limits>
 #include <memory>
 #include <optional>
 #include <ranges>
@@ -613,10 +612,6 @@ GltfResourceMap<gltf::Mesh, StagingModel::Mesh> CreateStagingMeshes(
 
 using UniqueMesh = std::unique_ptr<const Mesh>;
 
-BoundingBox Union(const BoundingBox& lhs, const BoundingBox& rhs) {
-  return BoundingBox{.min = glm::min(lhs.min, rhs.min), .max = glm::max(lhs.max, rhs.max)};
-}
-
 UniqueMesh CreateMesh(const vma::Allocator& allocator,
                       const vk::CommandBuffer command_buffer,
                       const gltf::Mesh& gltf_mesh,
@@ -625,16 +620,14 @@ UniqueMesh CreateMesh(const vma::Allocator& allocator,
   assert(gltf_mesh.primitives.size() == staging_mesh.size());  // guaranteed by staging mesh construction
 
   std::vector<Primitive> primitives;
+  std::optional<BoundingBox> bounding_box;
   primitives.reserve(gltf_mesh.primitives.size());
-
-  BoundingBox bounding_box{.min = glm::vec3{std::numeric_limits<float>::max()},
-                           .max = glm::vec3{std::numeric_limits<float>::min()}};
 
   for (const auto& [gltf_primitive, staging_primitive] : std::views::zip(gltf_mesh.primitives, staging_mesh)) {
     if (!staging_primitive.has_value()) continue;  // skip unsupported mesh primitive
 
     const auto& primitive_bounding_box = gltf_primitive.attributes.position.bounding_box;
-    bounding_box = Union(bounding_box, primitive_bounding_box);
+    bounding_box = bounding_box.has_value() ? Union(*bounding_box, primitive_bounding_box) : primitive_bounding_box;
 
     const auto& material = Get(gltf_primitive.material, materials);
     assert(material != nullptr);  // guaranteed by staging primitive construction
@@ -645,7 +638,8 @@ UniqueMesh CreateMesh(const vma::Allocator& allocator,
                                                   .material_descriptor_set = material->descriptor_set()});
   }
 
-  return primitives.empty() ? nullptr : std::make_unique<Mesh>(std::move(primitives), bounding_box);
+  // NOLINTNEXTLINE(*-unchecked-optional-access): bounding box is guaranteed to be set when primitives is not empty
+  return primitives.empty() ? nullptr : std::make_unique<Mesh>(std::move(primitives), *bounding_box);
 }
 
 GltfResourceMap<gltf::Mesh, UniqueMesh> CreateMeshes(

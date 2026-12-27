@@ -709,10 +709,25 @@ void ValidateOptionalAttributes(const std::size_t position_count,
   (ValidateOptionalAttribute(position_count, attribute_data), ...);
 }
 
+BoundingBox CreateBoundingBox(const cgltf_accessor& position_accessor) {
+  if (position_accessor.has_min == 0 || position_accessor.has_max == 0) {
+    // the glTF specification requires the POSITION accessor to define min and max properties
+    throw std::runtime_error{
+        std::format("Invalid glTF position accessor {} with missing bounds", GetNameOrDefault(position_accessor))};
+  }
+  const auto min = glm::make_vec3(position_accessor.min);
+  const auto max = glm::make_vec3(position_accessor.max);
+  if (!glm::all(glm::lessThanEqual(min, max))) {
+    throw std::runtime_error{
+        std::format("Invalid glTF position accessor {} with inverted bounds", GetNameOrDefault(position_accessor))};
+  }
+  return BoundingBox{min, max};
+}
+
 std::optional<Attributes> CreateAttributes(const std::span<const cgltf_attribute> cgltf_attributes, Log& log) {
   using Position = Attributes::Position;
   std::optional<Position::Data> position_data;
-  BoundingBox bounding_box;
+  std::optional<BoundingBox> bounding_box;
 
   using Normal = Attributes::Normal;
   std::optional<Normal::Data> normal_data;
@@ -727,10 +742,7 @@ std::optional<Attributes> CreateAttributes(const std::span<const cgltf_attribute
     switch (cgltf_attribute.type) {
       case cgltf_attribute_type_position:
         if (TryUnpackFloats(cgltf_attribute, Position::kName, position_data)) {
-          // the glTF specification requires the min/max properties to be defined for the position attribute accessor
-          const auto& position_accessor = *cgltf_attribute.data;
-          bounding_box.min = glm::make_vec3(position_accessor.min);
-          bounding_box.max = glm::make_vec3(position_accessor.max);
+          bounding_box = CreateBoundingBox(*cgltf_attribute.data);
           continue;
         }
         break;
@@ -758,10 +770,11 @@ std::optional<Attributes> CreateAttributes(const std::span<const cgltf_attribute
 
   return position_data.transform(
       [&bounding_box, &normal_data, &tangent_data, &texcoord_0_data](auto& position_data_value) {
+        assert(bounding_box.has_value());  // guaranteed to be set with position data
         const auto position_count = position_data_value.size();
         ValidateOptionalAttributes(position_count, normal_data, tangent_data, texcoord_0_data);
 
-        return Attributes{.position = Position{.data = std::move(position_data_value), .bounding_box = bounding_box},
+        return Attributes{.position = Position{.data = std::move(position_data_value), .bounding_box = *bounding_box},
                           .normal = Normal{.data = std::move(normal_data)},
                           .tangent = Tangent{.data = std::move(tangent_data)},
                           .texcoord_0 = TexCoord0{.data = std::move(texcoord_0_data)}};

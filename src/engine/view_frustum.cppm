@@ -68,9 +68,9 @@ ViewFrustum::ViewFrustum(const glm::mat4& view_projection_transform)
 bool ViewFrustum::Intersects(const BoundingBox& world_bounding_box) const {
   return std::ranges::all_of(planes_, [&world_bounding_box](const auto& plane) {
     const glm::vec3 normal{plane.x, plane.y, plane.z};
-    const glm::vec4 positive_vertex{normal.x >= 0.0f ? world_bounding_box.max.x : world_bounding_box.min.x,
-                                    normal.y >= 0.0f ? world_bounding_box.max.y : world_bounding_box.min.y,
-                                    normal.z >= 0.0f ? world_bounding_box.max.z : world_bounding_box.min.z,
+    const glm::vec4 positive_vertex{normal.x >= 0.0f ? world_bounding_box.max().x : world_bounding_box.min().x,
+                                    normal.y >= 0.0f ? world_bounding_box.max().y : world_bounding_box.min().y,
+                                    normal.z >= 0.0f ? world_bounding_box.max().z : world_bounding_box.min().z,
                                     1.0f};
     return glm::dot(plane, positive_vertex) >= 0.0f;
   });
