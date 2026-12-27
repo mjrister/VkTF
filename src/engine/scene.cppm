@@ -175,7 +175,7 @@ Camera CreateCamera(const vk::Extent2D viewport_extent) {
 using WorldLight = Scene::WorldLight;
 
 std::uint32_t GetLightCount(const std::span<const gltf::Asset> gltf_assets) {
-  return std::ranges::fold_left(gltf_assets, 0u, [](const auto& light_count, const auto& gltf_asset) {
+  return std::ranges::fold_left(gltf_assets, 0u, [](const auto light_count, const auto& gltf_asset) {
     return light_count + static_cast<std::uint32_t>(gltf_asset.lights.size());
   });
 }
@@ -190,12 +190,12 @@ void EmplaceWorldLight(const Model::Node& node, std::vector<WorldLight>& world_l
   switch (const auto& world_transform = node.global_transform; light->type) {
     using enum Model::Light::Type;
     case kDirectional: {
-      const auto& light_direction = world_transform[2];  // node orientation +z-axis
+      const auto light_direction = world_transform[2];  // node orientation +z-axis
       world_lights.emplace_back(glm::normalize(light_direction), light_color);
       break;
     }
     case kPoint: {
-      const auto& light_position = world_transform[3];  // node world-space position
+      const auto light_position = world_transform[3];  // node world-space position
       world_lights.emplace_back(light_position, light_color);
       break;
     }

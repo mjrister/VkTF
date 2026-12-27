@@ -635,7 +635,7 @@ std::optional<PbrMetallicRoughness> GetPbrMetallicRoughness(
 
 UniqueMaterial CreateMaterial(const cgltf_material& cgltf_material,
                               const CgltfResourceMap<cgltf_texture, const Texture>& textures) {
-  const auto normal_texture_view = cgltf_material.normal_texture;
+  const auto& normal_texture_view = cgltf_material.normal_texture;
 
   return std::make_unique<const Material>(GetName(cgltf_material),
                                           GetPbrMetallicRoughness(cgltf_material, textures),
@@ -644,7 +644,7 @@ UniqueMaterial CreateMaterial(const cgltf_material& cgltf_material,
 }
 
 CgltfResourceMap<cgltf_material, const Material> CreateMaterials(
-    const std::span<const cgltf_material>& cgltf_materials,
+    const std::span<const cgltf_material> cgltf_materials,
     const CgltfResourceMap<cgltf_texture, const Texture>& textures) {
   return cgltf_materials  //
          | std::views::transform([&textures](const auto& cgltf_material) {
@@ -842,7 +842,7 @@ UniqueMesh CreateMesh(const cgltf_mesh& cgltf_mesh,
   return primitives.empty() ? nullptr : std::make_unique<const Mesh>(GetName(cgltf_mesh), std::move(primitives));
 }
 
-CgltfResourceMap<cgltf_mesh, const Mesh> CreateMeshes(const std::span<const cgltf_mesh>& cgltf_meshes,
+CgltfResourceMap<cgltf_mesh, const Mesh> CreateMeshes(const std::span<const cgltf_mesh> cgltf_meshes,
                                                       const CgltfResourceMap<cgltf_material, const Material>& materials,
                                                       Log& log) {
   return cgltf_meshes  //
@@ -872,12 +872,12 @@ std::optional<Light::Type> GetLightType(const cgltf_light& cgltf_light, Log& log
 
 UniqueLight CreateLight(const cgltf_light& cgltf_light, Log& log) {
   if (const auto light_type = GetLightType(cgltf_light, log); light_type.has_value()) {
-    return std::make_unique<const Light>(GetName(cgltf_light), glm::make_vec4(cgltf_light.color), *light_type);
+    return std::make_unique<const Light>(GetName(cgltf_light), glm::make_vec3(cgltf_light.color), *light_type);
   }
   return nullptr;
 }
 
-CgltfResourceMap<cgltf_light, const Light> CreateLights(const std::span<const cgltf_light>& cgltf_lights, Log& log) {
+CgltfResourceMap<cgltf_light, const Light> CreateLights(const std::span<const cgltf_light> cgltf_lights, Log& log) {
   return cgltf_lights  //
          | std::views::transform(
              [&log](const auto& cgltf_light) { return std::pair{&cgltf_light, CreateLight(cgltf_light, log)}; })
@@ -945,7 +945,7 @@ std::vector<const Node*> GetRootNodes(const cgltf_scene& cgltf_scene,
          | std::ranges::to<std::vector>();
 }
 
-CgltfResourceMap<cgltf_scene, const Scene> CreateScenes(const std::span<const cgltf_scene>& cgltf_scenes,
+CgltfResourceMap<cgltf_scene, const Scene> CreateScenes(const std::span<const cgltf_scene> cgltf_scenes,
                                                         const CgltfResourceMap<cgltf_node, const Node>& nodes) {
   return cgltf_scenes  //
          | std::views::transform([&nodes](const auto& cgltf_scene) {

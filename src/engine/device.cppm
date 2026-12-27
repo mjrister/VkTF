@@ -80,7 +80,7 @@ std::vector<vk::DeviceQueueCreateInfo> GetDeviceQueueCreateInfos(const QueueFami
          | std::ranges::to<std::vector>();
 }
 
-vk::UniqueDevice CreateDevice(const vk::PhysicalDevice& physical_device, const Device::CreateInfo& create_info) {
+vk::UniqueDevice CreateDevice(const vk::PhysicalDevice physical_device, const Device::CreateInfo& create_info) {
   const auto& [queue_families, enabled_extensions, enabled_features] = create_info;
   const auto device_queue_create_infos = GetDeviceQueueCreateInfos(queue_families);
 

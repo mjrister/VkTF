@@ -39,13 +39,13 @@ public:
    * @param direction The camera forward direction in world-space.
    * @param view_frustum @copybrief Camera::ViewFrustum.
    */
-  Camera(const glm::vec3& position, const glm::vec3& direction, const ViewFrustum& view_frustum);
+  Camera(glm::vec3 position, glm::vec3 direction, const ViewFrustum& view_frustum);
 
   /** @brief Gets the camera world-space position. */
-  [[nodiscard]] const glm::vec3& position() const noexcept { return position_; }
+  [[nodiscard]] glm::vec3 position() const noexcept { return position_; }
 
   /** @brief Gets the camera world-space orientation. */
-  [[nodiscard]] const glm::quat& orientation() const noexcept { return orientation_; }
+  [[nodiscard]] glm::quat orientation() const noexcept { return orientation_; }
 
   /** @brief Gets the view transform matrix. */
   [[nodiscard]] const glm::mat4& view_transform() const;
@@ -57,7 +57,7 @@ public:
    * @brief Translates the camera along its local coordinate axes.
    * @param translation The translation vector defining how far to move the camera from its current position.
    */
-  void Translate(const glm::vec3& translation);
+  void Translate(glm::vec3 translation);
 
   /**
    * @brief Rotates the camera using Euler angles.
@@ -84,7 +84,7 @@ namespace {
 
 constexpr glm::vec3 kWorldUp{0.0f, 1.0f, 0.0f};
 
-glm::mat4 GetViewTransform(const glm::vec3& position, const glm::quat& orientation) {
+glm::mat4 GetViewTransform(const glm::vec3 position, const glm::quat orientation) {
   const auto view_rotation = glm::mat3_cast(glm::conjugate(orientation));
   const auto view_translation = view_rotation * -position;
   return glm::mat4{glm::vec4{view_rotation[0], 0.0f},
@@ -102,14 +102,14 @@ glm::mat4 GetProjectionTransform(const Camera::ViewFrustum& view_frustum) {
 
 }  // namespace
 
-Camera::Camera(const glm::vec3& position, const glm::vec3& direction, const ViewFrustum& view_frustum)
+Camera::Camera(const glm::vec3 position, const glm::vec3 direction, const ViewFrustum& view_frustum)
     : position_{position},
       orientation_{glm::quatLookAt(glm::normalize(direction), kWorldUp)},
       view_frustum_{view_frustum} {
   assert(glm::length(direction) > 0.0f);
 }
 
-void Camera::Translate(const glm::vec3& translation) {
+void Camera::Translate(const glm::vec3 translation) {
   position_ += orientation_ * translation;
   view_transform_ = std::nullopt;
 }

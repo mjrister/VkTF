@@ -129,7 +129,7 @@ RankedPhysicalDevice GetRankedPhysicalDevice(const vk::PhysicalDevice physical_d
   static const RankedPhysicalDevice kInvalidPhysicalDevice{.rank = RankedPhysicalDevice::kInvalidRank};
   if (!HasRequiredExtensions(physical_device, required_extensions)) return kInvalidPhysicalDevice;
 
-  const auto& queue_families = FindQueueFamilies(physical_device, surface);
+  const auto queue_families = FindQueueFamilies(physical_device, surface);
   if (!queue_families.has_value()) return kInvalidPhysicalDevice;
 
   const auto physical_device_properties = physical_device.getProperties();

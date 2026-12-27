@@ -44,7 +44,7 @@ namespace vktf {
 
 namespace {
 
-glm::vec4 Normalize(const glm::vec4& plane) {
+glm::vec4 Normalize(const glm::vec4 plane) {
   const glm::vec3 normal{plane.x, plane.y, plane.z};
   const auto length = glm::length(normal);
   return plane / length;
@@ -66,7 +66,7 @@ ViewFrustum::ViewFrustum(const glm::mat4& view_projection_transform)
 {}
 
 bool ViewFrustum::Intersects(const BoundingBox& world_bounding_box) const {
-  return std::ranges::all_of(planes_, [&world_bounding_box](const auto& plane) {
+  return std::ranges::all_of(planes_, [&world_bounding_box](const auto plane) {
     const glm::vec3 normal{plane.x, plane.y, plane.z};
     const glm::vec4 positive_vertex{normal.x >= 0.0f ? world_bounding_box.max().x : world_bounding_box.min().x,
                                     normal.y >= 0.0f ? world_bounding_box.max().y : world_bounding_box.min().y,

@@ -29,13 +29,13 @@ constexpr vktf::Camera::ViewFrustum kViewFrustum{.field_of_view_y = kHalfPi,
                                                  .z_near = 0.1f,
                                                  .z_far = 1.0e6f};
 
-void ExpectNearEqual(const glm::vec3& lhs, const glm::vec3& rhs) {
+void ExpectNearEqual(const glm::vec3 lhs, const glm::vec3 rhs) {
   for (auto i = 0; i < glm::vec3::length(); ++i) {
     EXPECT_NEAR(lhs[i], rhs[i], kEpsilon);
   }
 }
 
-void ExpectNearEqual(const glm::quat& lhs, const glm::quat& rhs) {
+void ExpectNearEqual(const glm::quat lhs, const glm::quat rhs) {
   for (auto i = 0; i < glm::quat::length(); ++i) {
     EXPECT_NEAR(lhs[i], rhs[i], kEpsilon);
   }

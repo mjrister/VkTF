@@ -160,10 +160,10 @@ public:
    * @param node_visitor The function to be invoked on each node after its entire subtree has been updated.
    */
   template <std::invocable<const Node&> Fn>
-  void Update(Fn&& node_visitor) {
+  void Update(Fn node_visitor) {
     for (auto* const root_node : root_nodes_) {
       assert(root_node != nullptr);  // guaranteed by root node construction
-      Update(*root_node, root_transform_, std::forward<Fn>(node_visitor));
+      Update(*root_node, root_transform_, node_visitor);
     }
   }
 
@@ -181,15 +181,15 @@ public:
 
 private:
   template <std::invocable<const Node&> Fn>
-  static void Update(Node& node, const glm::mat4& global_transform, Fn&& node_visitor) {
+  static void Update(Node& node, const glm::mat4& global_transform, Fn& node_visitor) {
     node.global_transform = global_transform * node.local_transform;
 
     for (const auto& child_node : node.children) {
       assert(child_node != nullptr);  // guaranteed by node construction
-      Update(*child_node, node.global_transform, std::forward<Fn>(node_visitor));
+      Update(*child_node, node.global_transform, node_visitor);
     }
 
-    std::forward<Fn>(node_visitor)(node);  // visit node after its children have been updated
+    node_visitor(node);  // visit node after its children have been updated
   }
 
   using Material = pbr_metallic_roughness::Material;
@@ -517,7 +517,7 @@ std::vector<Vertex> CreateVertices(const PositionAttribute::Data& position_data,
                                    const TangentAttribute::Data& tangent_data,
                                    const TexCoord0Attribute::Data& texcoord_0_data) {
   return std::views::zip_transform(
-             [](const auto position, const auto& normal, const auto& tangent, const auto& texcoord_0) {
+             [](const auto position, const auto normal, const auto tangent, const auto texcoord_0) {
                return Vertex{.position = position, .normal = normal, .tangent = tangent, .texcoord_0 = texcoord_0};
              },
              position_data,
@@ -662,7 +662,7 @@ GltfResourceMap<gltf::Mesh, UniqueMesh> CreateMeshes(
 using Light = Model::Light;
 using UniqueLight = std::unique_ptr<const Light>;
 
-Light::Type GetLightType(const gltf::Light::Type& gltf_light_type) {
+Light::Type GetLightType(const gltf::Light::Type gltf_light_type) {
   switch (gltf_light_type) {
     using enum gltf::Light::Type;
     case kDirectional:
@@ -756,7 +756,7 @@ void Render(const Mesh& mesh,
             const vk::CommandBuffer command_buffer,
             const vk::PipelineLayout pipeline_layout,
             const ViewFrustum& view_frustum) {
-  if (const auto& world_bounding_box = Transform(mesh.bounding_box(), model_transform);
+  if (const auto world_bounding_box = Transform(mesh.bounding_box(), model_transform);
       !view_frustum.Intersects(world_bounding_box)) {
     return;  // skip mesh primitive outside the view frustum
   }

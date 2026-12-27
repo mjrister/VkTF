@@ -139,9 +139,9 @@ void DestroyImage(const VmaAllocator allocator, const vk::Image image, const Vma
 
 void TransitionImageLayout(const vk::Image image,
                            const vk::ImageSubresourceRange& image_subresource_range,
-                           const std::pair<vk::PipelineStageFlags, vk::PipelineStageFlags>& stage_masks,
-                           const std::pair<vk::AccessFlags, vk::AccessFlags>& access_masks,
-                           const std::pair<vk::ImageLayout, vk::ImageLayout>& image_layouts,
+                           const std::pair<vk::PipelineStageFlags, vk::PipelineStageFlags> stage_masks,
+                           const std::pair<vk::AccessFlags, vk::AccessFlags> access_masks,
+                           const std::pair<vk::ImageLayout, vk::ImageLayout> image_layouts,
                            const vk::CommandBuffer command_buffer) {
   const auto& [src_stage_mask, dst_stage_mask] = stage_masks;
   const auto& [src_access_mask, dst_access_mask] = access_masks;
