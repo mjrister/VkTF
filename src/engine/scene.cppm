@@ -123,7 +123,7 @@ public:
   /**
    * @brief Records draw commands to render models in the scene.
    * @details This function binds compatible graphics pipelines and descriptor sets, traverses the scene graph, and
-   *          and records draw commands to render each model in the scene.
+   *          records draw commands to render each model in the scene.
    * @param command_buffer The command buffer for recording draw commands.
    * @param global_descriptor_set The global descriptor set to bind for the current frame.
    * @warning The caller is responsible for submitting @p command_buffer to a Vulkan queue to begin execution.
@@ -165,7 +165,7 @@ Camera CreateCamera(const vk::Extent2D viewport_extent) {
                 Camera::ViewFrustum{.field_of_view_y = glm::radians(45.0f),
                                     .aspect_ratio = GetAspectRatio(viewport_extent),
                                     .z_near = 0.1f,
-                                    .z_far = 1.0e6f}};
+                                    .z_far = 1.0e4f}};
 }
 
 // =====================================================================================================================
