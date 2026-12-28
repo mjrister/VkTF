@@ -9,6 +9,9 @@ namespace vktf {
 /** @brief A utility for measuring the time between each frame. */
 export class [[nodiscard]] DeltaTime {
 public:
+  /** @brief A type alias for @c std::chrono::steady_clock that represents the clock for measuring time. */
+  using Clock = std::chrono::steady_clock;
+
   /** @brief A type alias for @c std::chrono::duration that represents time as float seconds. */
   using FloatSeconds = std::chrono::duration<float>;
 
@@ -19,10 +22,7 @@ public:
   void Update() noexcept;
 
 private:
-  using Clock = std::chrono::steady_clock;
-  using TimePoint = std::chrono::time_point<Clock>;
-
-  TimePoint previous_time_ = Clock::now();
+  Clock::time_point previous_time_ = Clock::now();
   FloatSeconds delta_time_{0.0f};
 };
 
