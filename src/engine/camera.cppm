@@ -84,6 +84,12 @@ namespace {
 
 constexpr glm::vec3 kWorldUp{0.0f, 1.0f, 0.0f};
 
+glm::quat LookAt(const glm::vec3 direction) {
+  assert(glm::length(direction) > 0.0f);
+  const auto orientation = glm::quatLookAt(glm::normalize(direction), kWorldUp);
+  return glm::normalize(orientation);  // orientation is non-unit when direction is nearly parallel to the up vector
+}
+
 glm::mat4 GetViewTransform(const glm::vec3 position, const glm::quat orientation) {
   const auto view_rotation = glm::mat3_cast(glm::conjugate(orientation));
   const auto view_translation = view_rotation * -position;
@@ -103,11 +109,7 @@ glm::mat4 GetProjectionTransform(const Camera::ViewFrustum& view_frustum) {
 }  // namespace
 
 Camera::Camera(const glm::vec3 position, const glm::vec3 direction, const ViewFrustum& view_frustum)
-    : position_{position},
-      orientation_{glm::quatLookAt(glm::normalize(direction), kWorldUp)},
-      view_frustum_{view_frustum} {
-  assert(glm::length(direction) > 0.0f);
-}
+    : position_{position}, orientation_{LookAt(direction)}, view_frustum_{view_frustum} {}
 
 void Camera::Translate(const glm::vec3 translation) {
   position_ += orientation_ * translation;
