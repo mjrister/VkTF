@@ -321,7 +321,7 @@ void Scene::Update(HostVisibleBuffer& camera_uniform_buffer, HostVisibleBuffer& 
   }
 
   camera_uniform_buffer.Copy<CameraProperties>(
-      CameraProperties{.view_projection_transform = camera_.projection_transform() * camera_.view_transform(),
+      CameraProperties{.view_projection_transform = camera_.GetProjectionTransform() * camera_.GetViewTransform(),
                        .world_position = camera_.position()});
 
   assert(light_count_ == world_lights.size());  // ensure all scene lights are accounted for
@@ -335,7 +335,7 @@ void Scene::Render(const vk::CommandBuffer command_buffer, const vk::DescriptorS
   const auto graphics_pipeline_layout = graphics_pipeline_.layout();
   command_buffer.bindDescriptorSets(eGraphics, graphics_pipeline_layout, 0, global_descriptor_set, nullptr);
 
-  for (const ViewFrustum view_frustum{camera_.projection_transform() * camera_.view_transform()};
+  for (const ViewFrustum view_frustum{camera_.GetProjectionTransform() * camera_.GetViewTransform()};
        const auto& model : models_) {
     model.Render(command_buffer, graphics_pipeline_layout, view_frustum);
   }

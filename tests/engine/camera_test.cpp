@@ -74,14 +74,14 @@ TEST_F(CameraTest, IsCreatedWithOrientationFromGivenDirection) {
 
 TEST_F(CameraTest, IsCreatedWithViewTransformFromGivenPositionAndDirection) {
   const auto view_transform = glm::lookAt(kPosition, kPosition + kDirection, kUp);
-  ExpectNearEqual(view_transform, camera_.view_transform());
+  ExpectNearEqual(view_transform, camera_.GetViewTransform());
 }
 
 TEST_F(CameraTest, IsCreatedWithProjectionTransformFromGivenViewFrustum) {
   const auto [field_of_view_y, aspect_ratio, z_near, z_far] = kViewFrustum;
   auto projection_transform = glm::perspective(field_of_view_y, aspect_ratio, z_near, z_far);
   projection_transform[1][1] *= -1.0f;  // account for inverted y-axis convention in OpenGL
-  ExpectNearEqual(projection_transform, camera_.projection_transform());
+  ExpectNearEqual(projection_transform, camera_.GetProjectionTransform());
 }
 
 TEST(CameraDeathTest, AssertsWhenDirectionIsZeroVector) {
@@ -116,11 +116,10 @@ TEST_P(CameraTranslateTest, DoesNotModifyOrientation) {
 
 TEST_P(CameraTranslateTest, UpdatesViewTransform) {
   const auto translation = GetParam();
-  std::ignore = camera_.view_transform();  // verify translation invalidates previously cached view transform
   const auto [position, orientation] = Translate(camera_, translation);
   const auto direction = orientation * kForward;
   const auto view_transform = glm::lookAt(position, position + direction, kUp);
-  ExpectNearEqual(view_transform, camera_.view_transform());
+  ExpectNearEqual(view_transform, camera_.GetViewTransform());
 }
 
 std::string GetDirectionName(const glm::vec3 direction) {
@@ -173,11 +172,10 @@ TEST_P(CameraRotateTest, DoesNotModifyPosition) {
 
 TEST_P(CameraRotateTest, UpdatesViewTransform) {
   const auto euler_angles = GetParam();
-  std::ignore = camera_.view_transform();  // verify rotation invalidates previously cached view transform
   const auto [position, orientation] = Rotate(camera_, euler_angles);
   const auto direction = orientation * kForward;
   const auto view_transform = glm::lookAt(position, position + direction, kUp);
-  ExpectNearEqual(view_transform, camera_.view_transform());
+  ExpectNearEqual(view_transform, camera_.GetViewTransform());
 }
 
 std::string GetAngleName(const float angle) {

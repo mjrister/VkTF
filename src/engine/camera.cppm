@@ -1,7 +1,6 @@
 module;
 
 #include <cassert>
-#include <optional>
 
 #include <glm/glm.hpp>
 #include <glm/gtc/matrix_transform.hpp>
@@ -47,11 +46,17 @@ public:
   /** @brief Gets the camera world-space orientation. */
   [[nodiscard]] glm::quat orientation() const noexcept { return orientation_; }
 
-  /** @brief Gets the view transform matrix. */
-  [[nodiscard]] const glm::mat4& view_transform() const;
+  /**
+   * @brief Gets the view transform matrix.
+   * @return A matrix that transforms world-space coordinates into camera-space coordinates.
+   */
+  [[nodiscard]] glm::mat4 GetViewTransform() const;
 
-  /** @brief Gets the projection transform matrix. */
-  [[nodiscard]] const glm::mat4& projection_transform() const;
+  /**
+   * @brief Gets the projection transform matrix.
+   * @return A matrix that transforms camera-space coordinates into clip-space coordinates.
+   */
+  [[nodiscard]] glm::mat4 GetProjectionTransform() const;
 
   /**
    * @brief Translates the camera along its local coordinate axes.
@@ -70,8 +75,6 @@ private:
   glm::vec3 position_;
   glm::quat orientation_;
   ViewFrustum view_frustum_;
-  mutable std::optional<glm::mat4> view_transform_;
-  mutable std::optional<glm::mat4> projection_transform_;
 };
 
 }  // namespace vktf
@@ -90,31 +93,12 @@ glm::quat LookAt(const glm::vec3 direction) {
   return glm::normalize(orientation);  // orientation is non-unit when direction is nearly parallel to the up vector
 }
 
-glm::mat4 GetViewTransform(const glm::vec3 position, const glm::quat orientation) {
-  const auto view_rotation = glm::mat3_cast(glm::conjugate(orientation));
-  const auto view_translation = view_rotation * -position;
-  return glm::mat4{glm::vec4{view_rotation[0], 0.0f},
-                   glm::vec4{view_rotation[1], 0.0f},
-                   glm::vec4{view_rotation[2], 0.0f},
-                   glm::vec4{view_translation, 1.0f}};
-}
-
-glm::mat4 GetProjectionTransform(const Camera::ViewFrustum& view_frustum) {
-  const auto& [field_of_view_y, aspect_ratio, z_near, z_far] = view_frustum;
-  auto projection_transform = glm::perspective(field_of_view_y, aspect_ratio, z_near, z_far);
-  projection_transform[1][1] *= -1.0f;  // account for inverted y-axis convention in OpenGL
-  return projection_transform;
-}
-
 }  // namespace
 
 Camera::Camera(const glm::vec3 position, const glm::vec3 direction, const ViewFrustum& view_frustum)
     : position_{position}, orientation_{LookAt(direction)}, view_frustum_{view_frustum} {}
 
-void Camera::Translate(const glm::vec3 translation) {
-  position_ += orientation_ * translation;
-  view_transform_ = std::nullopt;
-}
+void Camera::Translate(const glm::vec3 translation) { position_ += orientation_ * translation; }
 
 void Camera::Rotate(const float pitch, const float yaw) {
   static constexpr glm::vec3 kLocalRight{1.0f, 0.0f, 0.0f};
@@ -122,21 +106,22 @@ void Camera::Rotate(const float pitch, const float yaw) {
   const auto yaw_rotation = glm::angleAxis(yaw, kWorldUp);
   const auto orientation = yaw_rotation * orientation_ * pitch_rotation;
   orientation_ = glm::normalize(orientation);
-  view_transform_ = std::nullopt;
 }
 
-const glm::mat4& Camera::view_transform() const {
-  if (!view_transform_.has_value()) {
-    view_transform_ = GetViewTransform(position_, orientation_);
-  }
-  return *view_transform_;
+glm::mat4 Camera::GetViewTransform() const {
+  const auto view_rotation = glm::mat3_cast(glm::conjugate(orientation_));
+  const auto view_translation = view_rotation * -position_;
+  return glm::mat4{glm::vec4{view_rotation[0], 0.0f},
+                   glm::vec4{view_rotation[1], 0.0f},
+                   glm::vec4{view_rotation[2], 0.0f},
+                   glm::vec4{view_translation, 1.0f}};
 }
 
-const glm::mat4& Camera::projection_transform() const {
-  if (!projection_transform_.has_value()) {
-    projection_transform_ = GetProjectionTransform(view_frustum_);
-  }
-  return *projection_transform_;
+glm::mat4 Camera::GetProjectionTransform() const {
+  const auto& [field_of_view_y, aspect_ratio, z_near, z_far] = view_frustum_;
+  auto projection_transform = glm::perspective(field_of_view_y, aspect_ratio, z_near, z_far);
+  projection_transform[1][1] *= -1.0f;  // account for inverted y-axis convention in OpenGL
+  return projection_transform;
 }
 
 }  // namespace vktf
