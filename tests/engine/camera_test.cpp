@@ -24,7 +24,7 @@ constexpr auto kForward = -kBackward;
 
 constexpr glm::vec3 kPosition{0.0f, 1.0f, 2.0f};
 constexpr glm::vec3 kDirection{1.0f, 0.0f, 0.0f};
-constexpr vktf::Camera::ViewFrustum kViewFrustum{.field_of_view_y = kHalfPi,
+constexpr vktf::Camera::Perspective kPerspective{.field_of_view_y = kHalfPi,
                                                  .aspect_ratio = 16.0f / 9.0f,
                                                  .z_near = 0.1f,
                                                  .z_far = 1.0e6f};
@@ -62,7 +62,7 @@ public:
   };
 
 protected:
-  vktf::Camera camera_{kPosition, kDirection, kViewFrustum};
+  vktf::Camera camera_{kPosition, kDirection, kPerspective};
 };
 
 TEST_F(CameraTest, IsCreatedWithGivenPosition) { ExpectNearEqual(kPosition, camera_.position()); }
@@ -77,15 +77,36 @@ TEST_F(CameraTest, IsCreatedWithViewTransformFromGivenPositionAndDirection) {
   ExpectNearEqual(view_transform, camera_.GetViewTransform());
 }
 
-TEST_F(CameraTest, IsCreatedWithProjectionTransformFromGivenViewFrustum) {
-  const auto [field_of_view_y, aspect_ratio, z_near, z_far] = kViewFrustum;
+TEST_F(CameraTest, IsCreatedWithProjectionTransformFromGivenPerspective) {
+  const auto [field_of_view_y, aspect_ratio, z_near, z_far] = kPerspective;
   auto projection_transform = glm::perspective(field_of_view_y, aspect_ratio, z_near, z_far);
   projection_transform[1][1] *= -1.0f;  // account for inverted y-axis convention in OpenGL
   ExpectNearEqual(projection_transform, camera_.GetProjectionTransform());
 }
 
 TEST(CameraDeathTest, AssertsWhenDirectionIsZeroVector) {
-  EXPECT_DEBUG_DEATH((std::ignore = vktf::Camera{kPosition, kZeroVector, kViewFrustum}), "");
+  EXPECT_DEBUG_DEATH((std::ignore = vktf::Camera{kPosition, kZeroVector, kPerspective}), "");
+}
+
+TEST(CameraDeathTest, AssertsWhenPerspectiveIsInvalid) {
+  auto invalid_field_of_view = kPerspective;
+  invalid_field_of_view.field_of_view_y = 0.0f;
+  EXPECT_DEBUG_DEATH((std::ignore = vktf::Camera{kPosition, kDirection, invalid_field_of_view}), "");
+
+  invalid_field_of_view.field_of_view_y = glm::pi<float>();
+  EXPECT_DEBUG_DEATH((std::ignore = vktf::Camera{kPosition, kDirection, invalid_field_of_view}), "");
+
+  auto invalid_aspect_ratio = kPerspective;
+  invalid_aspect_ratio.aspect_ratio = 0.0f;
+  EXPECT_DEBUG_DEATH((std::ignore = vktf::Camera{kPosition, kDirection, invalid_aspect_ratio}), "");
+
+  auto invalid_z_near = kPerspective;
+  invalid_z_near.z_near = 0.0f;
+  EXPECT_DEBUG_DEATH((std::ignore = vktf::Camera{kPosition, kDirection, invalid_z_near}), "");
+
+  auto invalid_z_far = kPerspective;
+  invalid_z_far.z_far = invalid_z_far.z_near;
+  EXPECT_DEBUG_DEATH((std::ignore = vktf::Camera{kPosition, kDirection, invalid_z_far}), "");
 }
 
 // =====================================================================================================================

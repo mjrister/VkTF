@@ -162,7 +162,7 @@ Camera CreateCamera(const vk::Extent2D viewport_extent) {
 
   return Camera{kPosition,
                 kDirection,
-                Camera::ViewFrustum{.field_of_view_y = glm::radians(45.0f),
+                Camera::Perspective{.field_of_view_y = glm::radians(45.0f),
                                     .aspect_ratio = GetAspectRatio(viewport_extent),
                                     .z_near = 0.1f,
                                     .z_far = 1.0e4f}};

@@ -3,6 +3,7 @@ module;
 #include <cassert>
 
 #include <glm/glm.hpp>
+#include <glm/gtc/constants.hpp>
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/gtc/quaternion.hpp>
 
@@ -17,8 +18,8 @@ namespace vktf {
  */
 export class [[nodiscard]] Camera {
 public:
-  /** @brief A structure representing view frustum properties for perspective projection. */
-  struct [[nodiscard]] ViewFrustum {
+  /** @brief A structure representing perspective projection properties. */
+  struct [[nodiscard]] Perspective {
     /** @brief The vertical field of view in radians. */
     float field_of_view_y = 0.0f;
 
@@ -36,9 +37,9 @@ public:
    * @brief Creates a @ref Camera.
    * @param position The camera position in world-space.
    * @param direction The camera forward direction in world-space.
-   * @param view_frustum @copybrief Camera::ViewFrustum.
+   * @param perspective @copybrief Camera::Perspective.
    */
-  Camera(glm::vec3 position, glm::vec3 direction, const ViewFrustum& view_frustum);
+  Camera(glm::vec3 position, glm::vec3 direction, const Perspective& perspective);
 
   /** @brief Gets the camera world-space position. */
   [[nodiscard]] glm::vec3 position() const noexcept { return position_; }
@@ -74,7 +75,7 @@ public:
 private:
   glm::vec3 position_;
   glm::quat orientation_;
-  ViewFrustum view_frustum_;
+  Perspective perspective_;
 };
 
 }  // namespace vktf
@@ -95,8 +96,13 @@ glm::quat LookAt(const glm::vec3 direction) {
 
 }  // namespace
 
-Camera::Camera(const glm::vec3 position, const glm::vec3 direction, const ViewFrustum& view_frustum)
-    : position_{position}, orientation_{LookAt(direction)}, view_frustum_{view_frustum} {}
+Camera::Camera(const glm::vec3 position, const glm::vec3 direction, const Perspective& perspective)
+    : position_{position}, orientation_{LookAt(direction)}, perspective_{perspective} {
+  assert(perspective.field_of_view_y > 0.0f && perspective.field_of_view_y < glm::pi<float>());
+  assert(perspective.aspect_ratio > 0.0f);
+  assert(perspective.z_near > 0.0f);
+  assert(perspective.z_far > perspective.z_near);
+}
 
 void Camera::Translate(const glm::vec3 translation) { position_ += orientation_ * translation; }
 
@@ -118,7 +124,7 @@ glm::mat4 Camera::GetViewTransform() const {
 }
 
 glm::mat4 Camera::GetProjectionTransform() const {
-  const auto& [field_of_view_y, aspect_ratio, z_near, z_far] = view_frustum_;
+  const auto& [field_of_view_y, aspect_ratio, z_near, z_far] = perspective_;
   auto projection_transform = glm::perspective(field_of_view_y, aspect_ratio, z_near, z_far);
   projection_transform[1][1] *= -1.0f;  // account for inverted y-axis convention in OpenGL
   return projection_transform;
