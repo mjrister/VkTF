@@ -59,7 +59,7 @@ Commit changes can be categorized into the following types:
 | `build`    | Changes a CMake script or build process              |
 | `docs`     | Updates project or source code documentation         |
 | `feat`     | Adds a new feature for a user                        |
-| `fix`      | Fixes a user facing defect                           |
+| `fix`      | Fixes incorrect behavior, including crashes          |
 | `perf`     | Improves application performance                     |
 | `refactor` | Alters code structure without changing functionality |
 | `style`    | Applies formatting or changes code style conventions |
