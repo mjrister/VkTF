@@ -1,5 +1,6 @@
 #include <array>
 #include <numbers>
+#include <tuple>
 #include <type_traits>
 
 #include <gtest/gtest.h>
@@ -10,7 +11,7 @@ namespace {
 
 using DataType = float;
 
-TEST(DataViewTest, IsDefaultConstructible) {
+TEST(DataViewTest, IsEmptyByDefault) {
   static constexpr vktf::DataView<int> kDataView;
 
   static_assert(kDataView.data() == nullptr);
@@ -18,7 +19,7 @@ TEST(DataViewTest, IsDefaultConstructible) {
   static_assert(kDataView.size_bytes() == 0);
 }
 
-TEST(DataViewTest, IsConstructibleFromSingleValue) {
+TEST(DataViewTest, IsCreatedFromSingleValue) {
   static constexpr auto kData = std::numbers::pi_v<DataType>;
   static constexpr vktf::DataView kDataView{kData};
 
@@ -27,7 +28,7 @@ TEST(DataViewTest, IsConstructibleFromSingleValue) {
   static_assert(kDataView.size_bytes() == sizeof(DataType));
 }
 
-TEST(DataViewTest, IsConstructibleFromPointerAndSize) {
+TEST(DataViewTest, IsCreatedFromPointerAndSize) {
   static constexpr std::array kData{0.0f, 1.0f, 2.0f};
   static constexpr auto kOffset = 1;
   static constexpr auto* kDataViewPtr = &kData[kOffset];
@@ -39,7 +40,7 @@ TEST(DataViewTest, IsConstructibleFromPointerAndSize) {
   static_assert(kDataView.size_bytes() == sizeof(DataType) * kDataViewSize);
 }
 
-TEST(DataViewTest, IsConstructibleFromCArray) {
+TEST(DataViewTest, IsCreatedFromCArray) {
   static constexpr DataType kData[] = {1.0f, 2.0f, 3.0f};  // NOLINT(*-c-arrays)
   static constexpr auto kDataViewSize = std::size(kData);
   static constexpr vktf::DataView kDataView{kData};
@@ -49,7 +50,7 @@ TEST(DataViewTest, IsConstructibleFromCArray) {
   static_assert(kDataView.size_bytes() == sizeof(DataType) * kDataViewSize);
 }
 
-TEST(DataViewTest, IsConstructibleFromDataRange) {
+TEST(DataViewTest, IsCreatedFromDataRange) {
   static constexpr std::array kData{0.0f, 1.0f, 2.0f};
   static constexpr vktf::DataView kDataView{kData};
 
@@ -66,7 +67,7 @@ TEST(DataViewTest, SupportsImplicitConversion) {
   static_assert(std::is_convertible_v<const std::array<DataType, 3>&, DataView>);
 }
 
-TEST(DataViewDeathTest, AssertsWhenCreatedWithNullPointerAndNonZeroSize) {
+TEST(DataViewDeathTest, AssertsWhenPointerIsNullAndSizeIsNonZero) {
   EXPECT_DEBUG_DEATH((std::ignore = vktf::DataView<int>{nullptr, 1}), "");
 }
 
