@@ -463,16 +463,13 @@ UniqueCgltfData LoadGltfFile(const std::string& gltf_filepath) {
       cgltf_result != cgltf_result_success) {
     throw std::runtime_error{std::format("Failed to parse {} with error {}", gltf_filepath, cgltf_result)};
   }
-#ifndef NDEBUG
-  if (const auto cgltf_result = cgltf_validate(cgltf_data.get()); cgltf_result != cgltf_result_success) {
-    throw std::runtime_error{std::format("Failed to validate {} with error {}", gltf_filepath, cgltf_result)};
-  }
-#endif
   if (const auto cgltf_result = cgltf_load_buffers(&kDefaultOptions, cgltf_data.get(), gltf_filepath.c_str());
       cgltf_result != cgltf_result_success) {
     throw std::runtime_error{std::format("Failed to load buffers for {} with error {}", gltf_filepath, cgltf_result)};
   }
-
+  if (const auto cgltf_result = cgltf_validate(cgltf_data.get()); cgltf_result != cgltf_result_success) {
+    throw std::runtime_error{std::format("Failed to validate {} with error {}", gltf_filepath, cgltf_result)};
+  }
   return cgltf_data;
 }
 
