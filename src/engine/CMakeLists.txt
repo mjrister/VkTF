@@ -1,4 +1,4 @@
-add_library(engine STATIC)
+add_library(engine STATIC third_party.cpp)
 
 target_sources(engine PUBLIC FILE_SET CXX_MODULES
                              FILES bounding_box.cppm
