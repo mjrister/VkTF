@@ -2,8 +2,10 @@
 #include <format>
 #include <fstream>
 #include <sstream>
+#include <stdexcept>
 #include <string_view>
 #include <system_error>
+#include <tuple>
 #include <vector>
 
 #include <glm/glm.hpp>
@@ -31,6 +33,18 @@ constexpr std::string_view kTriangleJson = R"({
     "max": [7, 8, 9]
   }],
   "meshes": [{ "primitives": [{ "attributes": { "POSITION": 0 } }] }]
+})";
+
+// the buffer contains indices 0, 1, and 3 encoded as base64, but the last vertex index is 2
+constexpr std::string_view kOutOfRangeIndexJson = R"({
+  "asset": { "version": "2.0" },
+  "buffers": [{ "byteLength": 3, "uri": "data:application/octet-stream;base64,AAED" }],
+  "bufferViews": [{ "buffer": 0, "byteLength": 3 }],
+  "accessors": [
+    { "componentType": 5126, "count": 3, "type": "VEC3", "min": [0, 0, 0], "max": [0, 0, 0] },
+    { "bufferView": 0, "componentType": 5121, "count": 3, "type": "SCALAR" }
+  ],
+  "meshes": [{ "primitives": [{ "attributes": { "POSITION": 0 }, "indices": 1 }] }]
 })";
 
 std::filesystem::path GetGltfFilepath() {
@@ -68,6 +82,10 @@ TEST_F(GltfAssetTest, LoadsVertexPositions) {
   const auto& positions = primitives.front().attributes.position.data;
   EXPECT_EQ(positions,
             (std::vector{glm::vec3{1.0f, 2.0f, 3.0f}, glm::vec3{4.0f, 5.0f, 6.0f}, glm::vec3{7.0f, 8.0f, 9.0f}}));
+}
+
+TEST_F(GltfAssetTest, ThrowsWhenIndexIsOutOfRange) {
+  EXPECT_THROW((std::ignore = Load(kOutOfRangeIndexJson)), std::runtime_error);
 }
 
 }  // namespace
