@@ -545,8 +545,11 @@ std::optional<std::filesystem::path> GetImageUri(const cgltf_texture& cgltf_text
   const auto* const cgltf_image = cgltf_texture.has_basisu == 0 ? cgltf_texture.image : cgltf_texture.basisu_image;
   if (cgltf_image == nullptr) return std::nullopt;
 
-  const std::filesystem::path cgltf_image_uri = cgltf_image->uri == nullptr ? "" : cgltf_image->uri;
+  std::string cgltf_image_uri = cgltf_image->uri == nullptr ? "" : cgltf_image->uri;
   if (cgltf_image_uri.empty()) return std::nullopt;
+
+  const auto decoded_size = cgltf_decode_uri(cgltf_image_uri.data());
+  cgltf_image_uri.resize(decoded_size);
 
   return gltf_directory / cgltf_image_uri;
 }
