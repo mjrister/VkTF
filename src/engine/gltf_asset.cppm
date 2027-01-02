@@ -321,11 +321,6 @@ module :private;
 // Formatters
 // =====================================================================================================================
 
-// NOLINTNEXTLINE(cppcoreguidelines-macro-usage)
-#define CASE(kValue) \
-  case kValue:       \
-    return #kValue;
-
 template <>
 struct std::formatter<cgltf_result> : std::formatter<std::string_view> {
   auto format(const cgltf_result cgltf_result, auto& format_context) const {
@@ -334,6 +329,8 @@ struct std::formatter<cgltf_result> : std::formatter<std::string_view> {
 
   static std::string_view to_string(const cgltf_result cgltf_result) {
     switch (cgltf_result) {
+      // clang-format off
+#define CASE(kValue) case kValue: return #kValue;  // NOLINT(cppcoreguidelines-macro-usage)
       CASE(cgltf_result_success)
       CASE(cgltf_result_data_too_short)
       CASE(cgltf_result_unknown_format)
@@ -344,6 +341,7 @@ struct std::formatter<cgltf_result> : std::formatter<std::string_view> {
       CASE(cgltf_result_io_error)
       CASE(cgltf_result_out_of_memory)
       CASE(cgltf_result_legacy_gltf)
+#undef CASE
       default:
         std::unreachable();
     }
@@ -358,6 +356,8 @@ struct std::formatter<cgltf_primitive_type> : std::formatter<std::string_view> {
 
   static std::string_view to_string(const cgltf_primitive_type cgltf_primitive_type) {
     switch (cgltf_primitive_type) {
+      // clang-format off
+#define CASE(kValue) case kValue: return #kValue;  // NOLINT(cppcoreguidelines-macro-usage)
       CASE(cgltf_primitive_type_invalid)
       CASE(cgltf_primitive_type_points)
       CASE(cgltf_primitive_type_lines)
@@ -366,6 +366,7 @@ struct std::formatter<cgltf_primitive_type> : std::formatter<std::string_view> {
       CASE(cgltf_primitive_type_triangles)
       CASE(cgltf_primitive_type_triangle_strip)
       CASE(cgltf_primitive_type_triangle_fan)
+#undef CASE
       default:
         std::unreachable();
     }
@@ -378,19 +379,20 @@ struct std::formatter<cgltf_light_type> : std::formatter<std::string_view> {
     return std::formatter<std::string_view>::format(to_string(cgltf_light_type), format_context);
   }
 
-  static std::string_view to_string(const cgltf_light_type gltf_light_type) {
-    switch (gltf_light_type) {
+  static std::string_view to_string(const cgltf_light_type cgltf_light_type) {
+    switch (cgltf_light_type) {
+      // clang-format off
+#define CASE(kValue) case kValue: return #kValue;  // NOLINT(cppcoreguidelines-macro-usage)
       CASE(cgltf_light_type_invalid)
       CASE(cgltf_light_type_directional)
       CASE(cgltf_light_type_point)
       CASE(cgltf_light_type_spot)
+#undef CASE
       default:
         std::unreachable();
     }
   }
 };
-
-#undef CASE
 
 namespace vktf::gltf {
 
@@ -466,79 +468,52 @@ UniqueCgltfData LoadGltfFile(const std::string& gltf_filepath) {
 // Samplers
 // =====================================================================================================================
 
-// filter and address mode values come from https://registry.khronos.org/glTF/specs/2.0/glTF-2.0.html#reference-sampler
-enum class SamplerFilter : std::uint16_t {
-  kDefault = 0,  // the glTF specification allows client implementation to set default filter values when undefined
-  kNearest = 9728,
-  kLinear = 9729,
-  kNearestMipmapNearest = 9984,
-  kLinearMipmapNearest = 9985,
-  kNearestMipmapLinear = 9986,
-  kLinearMipmapLinear = 9987
-};
+constexpr cgltf_sampler kDefaultCgltfSampler{.wrap_s = cgltf_wrap_mode_repeat, .wrap_t = cgltf_wrap_mode_repeat};
 
-enum class SamplerAddressMode : std::uint16_t {
-  kClampToEdge = 33071,
-  kMirroredRepeat = 33648,
-  kRepeat = 10497,
-  kDefault = kRepeat
-};
-
-constexpr vk::Filter GetSamplerMagFilter(const cgltf_int cgltf_mag_filter) {
-  switch (static_cast<SamplerFilter>(cgltf_mag_filter)) {
-    using enum SamplerFilter;
-    case kNearest:
+constexpr vk::Filter GetSamplerMagFilter(const cgltf_filter_type cgltf_mag_filter) {
+  switch (cgltf_mag_filter) {
+    case cgltf_filter_type_nearest:
       return vk::Filter::eNearest;
-    case kDefault:
-    case kLinear:
+    case cgltf_filter_type_linear:
+    case cgltf_filter_type_undefined:  // the glTF specification allows implementation-defined filters if unspecified
       return vk::Filter::eLinear;
     default:
-      throw std::runtime_error{std::format("Invalid glTF sampler with bad magnification filter {}", cgltf_mag_filter)};
+      throw std::runtime_error{
+          std::format("Invalid glTF sampler with bad magnification filter {}", std::to_underlying(cgltf_mag_filter))};
   }
 }
 
-constexpr std::pair<vk::Filter, vk::SamplerMipmapMode> GetSamplerMinFilter(const cgltf_int cgltf_min_filter) {
-  switch (static_cast<SamplerFilter>(cgltf_min_filter)) {
-    using enum SamplerFilter;
-    case kNearest:
-    case kNearestMipmapNearest:
+constexpr std::pair<vk::Filter, vk::SamplerMipmapMode> GetSamplerMinFilter(const cgltf_filter_type cgltf_min_filter) {
+  switch (cgltf_min_filter) {
+    case cgltf_filter_type_nearest:
+    case cgltf_filter_type_nearest_mipmap_nearest:
       return std::pair{vk::Filter::eNearest, vk::SamplerMipmapMode::eNearest};
-    case kNearestMipmapLinear:
+    case cgltf_filter_type_nearest_mipmap_linear:
       return std::pair{vk::Filter::eNearest, vk::SamplerMipmapMode::eLinear};
-    case kLinear:
-    case kLinearMipmapNearest:
+    case cgltf_filter_type_linear:
+    case cgltf_filter_type_linear_mipmap_nearest:
       return std::pair{vk::Filter::eLinear, vk::SamplerMipmapMode::eNearest};
-    case kDefault:
-    case kLinearMipmapLinear:
+    case cgltf_filter_type_undefined:  // the glTF specification allows implementation-defined filters if unspecified
+    case cgltf_filter_type_linear_mipmap_linear:
       return std::pair{vk::Filter::eLinear, vk::SamplerMipmapMode::eLinear};
     default:
-      throw std::runtime_error{std::format("Invalid glTF sampler with bad minification filter {}", cgltf_min_filter)};
+      throw std::runtime_error{
+          std::format("Invalid glTF sampler with bad minification filter {}", std::to_underlying(cgltf_min_filter))};
   }
 }
 
-constexpr vk::SamplerAddressMode GetSamplerAddressMode(const cgltf_int cgltf_wrap_mode) {
-  switch (static_cast<SamplerAddressMode>(cgltf_wrap_mode)) {
-    using enum SamplerAddressMode;
-    case kClampToEdge:
+constexpr vk::SamplerAddressMode GetSamplerAddressMode(const cgltf_wrap_mode cgltf_wrap_mode) {
+  switch (cgltf_wrap_mode) {
+    case cgltf_wrap_mode_clamp_to_edge:
       return vk::SamplerAddressMode::eClampToEdge;
-    case kMirroredRepeat:
+    case cgltf_wrap_mode_mirrored_repeat:
       return vk::SamplerAddressMode::eMirroredRepeat;
-    case kRepeat:
+    case cgltf_wrap_mode_repeat:
       return vk::SamplerAddressMode::eRepeat;
     default:
-      throw std::runtime_error{std::format("Invalid glTF sampler with bad wrap mode {}", cgltf_wrap_mode)};
+      throw std::runtime_error{
+          std::format("Invalid glTF sampler with bad wrap mode {}", std::to_underlying(cgltf_wrap_mode))};
   }
-}
-
-constexpr Sampler CreateDefaultSampler() {
-  const auto [min_filter, mipmap_mode] = GetSamplerMinFilter(std::to_underlying(SamplerFilter::kDefault));
-  const auto address_mode = GetSamplerAddressMode(std::to_underlying(SamplerAddressMode::kDefault));
-
-  return Sampler{.mag_filter = GetSamplerMagFilter(std::to_underlying(SamplerFilter::kDefault)),
-                 .min_filter = min_filter,
-                 .mipmap_mode = mipmap_mode,
-                 .address_mode_u = address_mode,
-                 .address_mode_v = address_mode};
 }
 
 UniqueSampler CreateSampler(const cgltf_sampler& cgltf_sampler) {
@@ -553,10 +528,12 @@ UniqueSampler CreateSampler(const cgltf_sampler& cgltf_sampler) {
 }
 
 CgltfResourceMap<cgltf_sampler, const Sampler> CreateSamplers(const std::span<const cgltf_sampler> cgltf_samplers) {
-  return cgltf_samplers  //
-         | std::views::transform(
-             [](const auto& cgltf_sampler) { return std::pair{&cgltf_sampler, CreateSampler(cgltf_sampler)}; })
-         | std::ranges::to<std::unordered_map>();
+  auto samplers = cgltf_samplers  //
+                  | std::views::transform(
+                      [](const auto& cgltf_sampler) { return std::pair{&cgltf_sampler, CreateSampler(cgltf_sampler)}; })
+                  | std::ranges::to<std::unordered_map>();
+  samplers.emplace(&kDefaultCgltfSampler, CreateSampler(kDefaultCgltfSampler));
+  return samplers;
 }
 
 // =====================================================================================================================
@@ -577,12 +554,8 @@ std::optional<std::filesystem::path> GetImageUri(const cgltf_texture& cgltf_text
 UniqueTexture CreateTexture(const cgltf_texture& cgltf_texture,
                             const std::filesystem::path& gltf_directory,
                             const CgltfResourceMap<cgltf_sampler, const Sampler>& samplers) {
-  const auto* sampler = Get(cgltf_texture.sampler, samplers);
-  if (sampler == nullptr) {
-    static constexpr auto kDefaultSampler = CreateDefaultSampler();
-    sampler = &kDefaultSampler;
-  }
-
+  const auto* cgltf_sampler = cgltf_texture.sampler == nullptr ? &kDefaultCgltfSampler : cgltf_texture.sampler;
+  const auto* sampler = Get(cgltf_sampler, samplers);
   return std::make_unique<const Texture>(GetName(cgltf_texture), GetImageUri(cgltf_texture, gltf_directory), sampler);
 }
 
