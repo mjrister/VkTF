@@ -321,17 +321,19 @@ module :private;
 // Formatters
 // =====================================================================================================================
 
+// NOLINTNEXTLINE(cppcoreguidelines-macro-usage)
+#define CASE(kValue) \
+  case kValue:       \
+    return #kValue;
+
 template <>
 struct std::formatter<cgltf_result> : std::formatter<std::string_view> {
-  [[nodiscard]] auto format(const cgltf_result cgltf_result, auto& format_context) const {
+  auto format(const cgltf_result cgltf_result, auto& format_context) const {
     return std::formatter<std::string_view>::format(to_string(cgltf_result), format_context);
   }
 
-private:
-  static std::string_view to_string(const cgltf_result cgltf_result) noexcept {
+  static std::string_view to_string(const cgltf_result cgltf_result) {
     switch (cgltf_result) {
-      // clang-format off
-#define CASE(kValue) case kValue: return #kValue;  // NOLINT(cppcoreguidelines-macro-usage)
       CASE(cgltf_result_success)
       CASE(cgltf_result_data_too_short)
       CASE(cgltf_result_unknown_format)
@@ -342,9 +344,6 @@ private:
       CASE(cgltf_result_io_error)
       CASE(cgltf_result_out_of_memory)
       CASE(cgltf_result_legacy_gltf)
-      CASE(cgltf_result_max_enum)
-#undef CASE
-      // clang-format on
       default:
         std::unreachable();
     }
@@ -353,26 +352,20 @@ private:
 
 template <>
 struct std::formatter<cgltf_primitive_type> : std::formatter<std::string_view> {
-  [[nodiscard]] auto format(const cgltf_primitive_type cgltf_primitive_type, auto& format_context) const {
+  auto format(const cgltf_primitive_type cgltf_primitive_type, auto& format_context) const {
     return std::formatter<std::string_view>::format(to_string(cgltf_primitive_type), format_context);
   }
 
-private:
-  static std::string_view to_string(const cgltf_primitive_type cgltf_primitive_type) noexcept {
+  static std::string_view to_string(const cgltf_primitive_type cgltf_primitive_type) {
     switch (cgltf_primitive_type) {
-      // clang-format off
- #define CASE(kValue) case kValue: return #kValue;  // NOLINT(cppcoreguidelines-macro-usage)
-       CASE(cgltf_primitive_type_invalid)
-       CASE(cgltf_primitive_type_points)
-       CASE(cgltf_primitive_type_lines)
-       CASE(cgltf_primitive_type_line_loop)
-       CASE(cgltf_primitive_type_line_strip)
-       CASE(cgltf_primitive_type_triangles)
-       CASE(cgltf_primitive_type_triangle_strip)
-       CASE(cgltf_primitive_type_triangle_fan)
-       CASE(cgltf_primitive_type_max_enum)
- #undef CASE
-      // clang-format on
+      CASE(cgltf_primitive_type_invalid)
+      CASE(cgltf_primitive_type_points)
+      CASE(cgltf_primitive_type_lines)
+      CASE(cgltf_primitive_type_line_loop)
+      CASE(cgltf_primitive_type_line_strip)
+      CASE(cgltf_primitive_type_triangles)
+      CASE(cgltf_primitive_type_triangle_strip)
+      CASE(cgltf_primitive_type_triangle_fan)
       default:
         std::unreachable();
     }
@@ -381,27 +374,23 @@ private:
 
 template <>
 struct std::formatter<cgltf_light_type> : std::formatter<std::string_view> {
-  [[nodiscard]] auto format(const cgltf_light_type cgltf_light_type, auto& format_context) const {
+  auto format(const cgltf_light_type cgltf_light_type, auto& format_context) const {
     return std::formatter<std::string_view>::format(to_string(cgltf_light_type), format_context);
   }
 
-private:
-  static std::string_view to_string(const cgltf_light_type gltf_light_type) noexcept {
+  static std::string_view to_string(const cgltf_light_type gltf_light_type) {
     switch (gltf_light_type) {
-      // clang-format off
- #define CASE(kValue) case kValue: return #kValue;  // NOLINT(cppcoreguidelines-macro-usage)
-       CASE(cgltf_light_type_invalid)
-       CASE(cgltf_light_type_directional)
-       CASE(cgltf_light_type_point)
-       CASE(cgltf_light_type_spot)
-       CASE(cgltf_light_type_max_enum)
- #undef CASE
-      // clang-format on
+      CASE(cgltf_light_type_invalid)
+      CASE(cgltf_light_type_directional)
+      CASE(cgltf_light_type_point)
+      CASE(cgltf_light_type_spot)
       default:
         std::unreachable();
     }
   }
 };
+
+#undef CASE
 
 namespace vktf::gltf {
 

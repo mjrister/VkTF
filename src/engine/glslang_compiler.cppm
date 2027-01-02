@@ -45,12 +45,11 @@ module :private;
 
 template <>
 struct std::formatter<glslang_stage_t> : std::formatter<std::string_view> {
-  [[nodiscard]] auto format(const glslang_stage_t glslang_stage, auto& format_context) const {
+  auto format(const glslang_stage_t glslang_stage, auto& format_context) const {
     return std::formatter<std::string_view>::format(to_string(glslang_stage), format_context);
   }
 
-private:
-  static std::string_view to_string(const glslang_stage_t glslang_stage) noexcept {
+  static std::string_view to_string(const glslang_stage_t glslang_stage) {
     switch (glslang_stage) {
       // clang-format off
 #define CASE(kValue) case kValue: return #kValue;  // NOLINT(cppcoreguidelines-macro-usage)
